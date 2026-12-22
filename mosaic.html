@@ -12,21 +12,21 @@
   :root { --bg:#0b0a08; --ink:#f6efe0; --muted:#a59c88; --gold:#f2c94c; --sheet:#17150f; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  body { display: flex; flex-direction: column; justify-content: flex-start; height: 100dvh; overflow: hidden; }
+  body { display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(40px + env(safe-area-inset-bottom)); box-sizing: border-box; height: 100dvh; overflow: hidden; }
   #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
   #stage, footer { position: relative; z-index: 1; pointer-events: none; }
   #stage { padding-top: calc(16px + env(safe-area-inset-top)) !important; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .footnote { flex-basis: 100%; text-align: center; }
-  .footnote p { margin: 0; padding: 6px 14px; color: var(--muted); font-size: 13px; }
+  .footnote { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1; background: rgba(11,10,8,.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-align: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .footnote p { margin: 0; color: var(--muted); font-size: 13px; }
   #frame, #zoomui { pointer-events: auto; }
   .plate { display: inline-block; background: rgba(11,10,8,.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 16px; padding: 10px 18px; box-shadow: 0 0 0 1px #2a261c; }
-  #stage { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; padding: 0 10px; }
+  #stage { position: relative; display: flex; justify-content: center; padding: 0 10px; }
   #frame { position: relative; border-radius: 0; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.7); touch-action: none; background: #000; }
   canvas { display: block; width: 100%; height: 100%; }
   #zoomui { display: flex; gap: 8px; margin-left: auto; }
   #zoomui button { width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(23,21,15,.85); color: var(--ink); font-size: 22px; line-height: 1; backdrop-filter: blur(6px); box-shadow: 0 0 0 1px #3a3426; }
-  footer { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  footer { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .stats { display: flex; gap: 20px; }
   .stat b { display: block; font: 800 22px/1 Fraunces, Georgia, serif; color: var(--gold); }
   .stat small { color: var(--muted); font-size: 12px; }
@@ -66,8 +66,8 @@
   <div class="plate stats"><div class="stat"><b id="nPhotos">0</b><small>photos</small></div> <!-- COPY -->
   <div class="stat"><b id="nPeople">0</b><small>friends</small></div></div> <!-- COPY -->
   <div id="zoomui"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div> <!-- COPY -->
-  <div class="footnote"><p id="sub" class="plate">Made by the people who love you · tap any square</p></div> <!-- COPY -->
 </footer>
+<div class="footnote"><p id="sub">Made by the people who love you · tap any square</p></div> <!-- COPY -->
 <div id="scrim"></div>
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="who">
   <div class="grab"></div>
@@ -126,7 +126,7 @@ const ready = (c) => c && (c.tagName !== "IMG" || (c.complete && c.naturalWidth)
 const frame = document.getElementById("frame"), cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, dpr = 1, view = { s: 1, x: 0, y: 0 }; // s: zoom, x/y: offset in CSS px
 function fitFrame() { // largest box with the mosaic's shape that fits between header and footer
-  const hh = parseFloat(getComputedStyle(document.getElementById("stage")).paddingTop) || 0, fh = document.querySelector("footer").offsetHeight;
+  const hh = (parseFloat(getComputedStyle(document.getElementById("stage")).paddingTop) || 0) + document.querySelector(".footnote").offsetHeight, fh = document.querySelector("footer").offsetHeight;
   const aw = Math.min(innerWidth - 20, 900), ah = innerHeight - hh - fh - 8;
   const w = Math.min(aw, ah * cols / rows);
   frame.style.width = Math.floor(w) + "px"; frame.style.height = Math.floor(w * rows / cols) + "px";
