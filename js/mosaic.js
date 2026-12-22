@@ -20,17 +20,17 @@ export const SCALE = 2;      // cells per font pixel
 const MIN_MARGIN = 4;        // at least this many cells around the text
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
 
-// 40 swatches: 33 golds (letters, the flag's yellow block, and the page background),
-// 1 black outlining the letters, and one swatch for each other wiphala color.
+// 40 swatches: golds (letters and the page background), an optional black letter outline,
+// and one flat swatch for each of the 7 wiphala colors.
 // OUTLINE: a black edge around the letters (true) or none (false). Without it the 40th swatch becomes one more gold.
 export const OUTLINE = false;
-export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 34 - N_OUTLINE;
-// Letters use the deeper golds (from this number up); the flag's yellow square uses the paler ones,
-// so the letters stay readable on yellow and white without an outline.
-export const LETTER_GOLD_FROM = OUTLINE ? 1 : 18;
+export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 33 - N_OUTLINE;
+// Letters use the deeper golds (from this number up), so they stay readable on the flag's
+// yellow and white squares without an outline. The paler golds show only in the page background.
+export const LETTER_GOLD_FROM = OUTLINE ? 1 : 14;
 export const WIPHALA = [ // COPY: each name shows on the upload page as "Find this <name>" // order along each row; the white diagonal runs top-left to bottom-right
   { name: "white",  color: "#ffffff" },
-  { name: "yellow", color: null },      // filled with the golds
+  { name: "yellow", color: "#ffdc0f" },  // one flat canary yellow, no gradient
   { name: "orange", color: "#ee7b13" },
   { name: "red",    color: "#dc151b" },
   { name: "purple", color: "#762d66" },
