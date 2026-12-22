@@ -14,3 +14,6 @@ export const PEOPLE = {
   // ben:   { name: "Ben",   nums: [12, 31] },
   // janet: { name: "Janet", nums: [12] },
 };
+
+// Squares still waiting for a photo show their swatch color at this strength (1 = full color).
+export const EMPTY_FADE = 0.2;

@@ -72,7 +72,7 @@
 <script src="js/vendor/supabase.js"></script>
 <script type="module">
 import { buildGrid, palette } from "./js/mosaic.js";
-import { TINT } from "./js/config.js";
+import { TINT, EMPTY_FADE } from "./js/config.js";
 const { cols, rows, cells } = buildGrid();
 const pal = palette(), byN = Object.fromEntries(pal.map(p => [p.n, p]));
 document.documentElement.style.setProperty("--ar", `${cols} / ${rows}`);
@@ -86,8 +86,9 @@ function fakePhoto(hex, seed, w, h) {
   for (let i = 0; i < 60; i++) { x.globalAlpha = 0.08 + rnd() * 0.18; x.fillStyle = rnd() > .5 ? "#fff" : "#000"; x.beginPath(); x.ellipse(rnd() * w, rnd() * h, rnd() * w * .35, rnd() * h * .25, rnd() * 3, 0, 7); x.fill(); }
   x.globalAlpha = 1; return c;
 }
-function demoPhotos() {
-  return pal.flatMap((p, i) => Array.from({ length: i % 5 === 0 ? 2 : 1 }, (_, j) => {
+function demoPhotos(count) {
+  const keep = new Set(pal.map(p => p.n).sort((a, b) => ((a * 37) % 41) - ((b * 37) % 41)).slice(0, count || pal.length));
+  return pal.filter(p => keep.has(p.n)).flatMap((p, i) => Array.from({ length: i % 5 === 0 ? 2 : 1 }, (_, j) => {
     const crop = fakePhoto(p.color, p.n * 11 + j, 160, 160);
     return { n: p.n, name: NAMES[(i + j * 7) % NAMES.length], crop, cropUrl: crop.toDataURL(), fullUrl: fakePhoto(p.color, i * 3 + j, 800, 600).toDataURL("image/jpeg", .8), cropBox: [0.35, 0.3, 0.3, 0.4] };
   }));
@@ -95,7 +96,7 @@ function demoPhotos() {
 let photos = [], cellPhoto = new Array(cells.length);
 function setPhotos(list) {
   photos = list; const byNum = {}; list.forEach(p => (byNum[p.n] ||= []).push(p));
-  const seen = {}; cellPhoto = cells.map(n => { const l = byNum[n]; if (!l) return null; seen[n] = (seen[n] || 0) + 1; return l[seen[n] % l.length]; });
+  const seen = {}; cellPhoto = Array.from(cells, n => { const l = byNum[n]; if (!l) return null; seen[n] = (seen[n] || 0) + 1; return l[seen[n] % l.length]; });
   document.getElementById("nPhotos").textContent = list.length;
   document.getElementById("nPeople").textContent = new Set(list.map(p => p.name.trim().toLowerCase())).size;
 }
@@ -140,8 +141,8 @@ function draw() {
       ctx.drawImage(ph.crop, x, y, s, s);
       ctx.globalAlpha = TINT; ctx.fillStyle = sw; ctx.fillRect(x, y, s, s); ctx.globalAlpha = 1;
     } else {
-      ctx.fillStyle = sw; ctx.fillRect(x, y, s, s);
-      if (cs > 22) { ctx.fillStyle = byN[n].kind === "yellow" ? "rgba(0,0,0,.5)" : "rgba(255,255,255,.4)"; ctx.font = `${Math.round(cs * .32)}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(n, x + s / 2, y + s / 2); }
+      ctx.globalAlpha = EMPTY_FADE; ctx.fillStyle = sw; ctx.fillRect(x, y, s, s); ctx.globalAlpha = 1;
+      if (cs > 16) { ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = `${Math.round(cs * .32)}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(n, x + s / 2, y + s / 2); }
     }
   }
 }
@@ -193,7 +194,8 @@ document.getElementById("prev").onclick = () => open(photos[(cur - 1 + photos.le
 addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 addEventListener("resize", resize); resize();
 (async () => {
-  if (new URLSearchParams(location.search).has("demo")) { setPhotos(demoPhotos()); playReveal(); return; }
+  const q = new URLSearchParams(location.search);
+  if (q.has("demo")) { setPhotos(demoPhotos(parseInt(q.get("demo"), 10))); playReveal(); return; }
   try {
     const st = await loadReal();
     if (st === "hidden") { document.getElementById("veil").hidden = false; draw(); return; }
