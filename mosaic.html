@@ -127,9 +127,11 @@ const frame = document.getElementById("frame"), cv = document.getElementById("cv
 let W = 0, H = 0, dpr = 1, view = { s: 1, x: 0, y: 0 }; // s: zoom, x/y: offset in CSS px
 function fitFrame() { // largest box with the mosaic's shape that fits between header and footer
   const hh = (parseFloat(getComputedStyle(document.getElementById("stage")).paddingTop) || 0) + document.querySelector(".footnote").offsetHeight, fh = document.querySelector("footer").offsetHeight;
-  const aw = Math.min(innerWidth - 20, 900), ah = innerHeight - hh - fh - 8;
+  const EDGE = Math.max(28, innerWidth * 0.07);   // leave a strip of the gold background showing on each side
+  const aw = Math.min(innerWidth - EDGE * 2, 900), ah = innerHeight - hh - fh - 8;
   const w = Math.min(aw, ah * cols / rows);
   frame.style.width = Math.floor(w) + "px"; frame.style.height = Math.floor(w * rows / cols) + "px";
+  document.querySelector("footer").style.maxWidth = Math.floor(w) + 40 + "px";   // controls line up with the mosaic's edges
 }
 function resize() {
   fitFrame(); const r = frame.getBoundingClientRect(); dpr = Math.min(3, devicePixelRatio || 1);
