@@ -20,6 +20,8 @@ export const SCALE = 2;      // cells per font pixel
 const MIN_MARGIN = 4;        // at least this many cells around the text
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
 const LINE_SHIFT = [2, 2, 0];      // nudge each line down this many cells (HAPPY, 40TH, NATI!)
+const LINE_SHIFT_X = [0, 0, 1];    // nudge each line right this many cells
+const GLYPH_NUDGE_X = { "!": -1 }; // nudge a character right (+) or left (-) this many cells
 
 // 40 swatches: golds (letters and the page background), an optional black letter outline,
 // and one flat swatch for each of the 7 wiphala colors.
@@ -28,7 +30,7 @@ export const OUTLINE = false;
 export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 33 - N_OUTLINE;
 // Letters use the deeper golds (from this number up), so they stay readable on the flag's
 // yellow and white squares without an outline. The paler golds show only in the page background.
-export const LETTER_GOLD_FROM = OUTLINE ? 1 : 14;
+export const LETTER_GOLD_FROM = OUTLINE ? 1 : 21;
 export const WIPHALA = [ // COPY: each name shows on the upload page as "Find this <name>" // order along each row; the white diagonal runs top-left to bottom-right
   { name: "white",  color: "#ffffff" },
   { name: "yellow", color: "#ffdc0f" },  // one flat canary yellow, no gradient
@@ -99,7 +101,7 @@ export function buildGrid() {
       for (let fy = 0; fy < 7; fy++) for (let fx = 0; fx < gw(ch); fx++) {
         if (g[fy][fx] !== "#") continue;
         for (let sy = 0; sy < SCALE; sy++) for (let sx = 0; sx < SCALE; sx++) {
-          const c = MARGIN + (gx + fx) * SCALE + sx, r = MARGIN_Y + (LINE_SHIFT[li] || 0) + (y0 + fy) * SCALE + sy;
+          const c = MARGIN + (LINE_SHIFT_X[li] || 0) + (GLYPH_NUDGE_X[ch] || 0) + (gx + fx) * SCALE + sx, r = MARGIN_Y + (LINE_SHIFT[li] || 0) + (y0 + fy) * SCALE + sy;
           lit[r * cols + c] = 1;
           tline[r * cols + c] = (fy * SCALE + sy) / (7 * SCALE - 1);
         }
