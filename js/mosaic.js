@@ -22,7 +22,12 @@ const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
 
 // 40 swatches: 33 golds (letters, the flag's yellow block, and the page background),
 // 1 black outlining the letters, and one swatch for each other wiphala color.
-export const N_GOLD = 33, N_OUTLINE = 1;
+// OUTLINE: a black edge around the letters (true) or none (false). Without it the 40th swatch becomes one more gold.
+export const OUTLINE = false;
+export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 34 - N_OUTLINE;
+// Letters use the deeper golds (from this number up); the flag's yellow square uses the paler ones,
+// so the letters stay readable on yellow and white without an outline.
+export const LETTER_GOLD_FROM = OUTLINE ? 1 : 18;
 export const WIPHALA = [ // COPY: each name shows on the upload page as "Find this <name>" // order along each row; the white diagonal runs top-left to bottom-right
   { name: "white",  color: "#ffffff" },
   { name: "yellow", color: null },      // filled with the golds
@@ -40,7 +45,7 @@ export function palette() {
     const t = i / (N_GOLD - 1);
     out.push({ n: i + 1, kind: "gold", label: "yellow", /* COPY: "Find this yellow" */ color: hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
   }
-  out.push({ n: N_GOLD + 1, kind: "outline", label: "black", /* COPY: "Find this black" */ color: "#16130f" });
+  if (N_OUTLINE) out.push({ n: N_GOLD + 1, kind: "outline", label: "black", /* COPY: "Find this black" */ color: "#16130f" });
   WIPHALA.filter(w => w.color).forEach((w, i) =>
     out.push({ n: N_GOLD + N_OUTLINE + i + 1, kind: "flag", label: w.name, color: w.color }));
   out.forEach(p => { p.ink = lum(p.color) > 0.45 ? "#1b1608" : "#f6efe0"; });
@@ -113,7 +118,7 @@ export function buildGrid() {
       const rr = r + dy, cc = c + dx;
       if (rr >= 0 && rr < rows && cc >= 0 && cc < cols && lit[rr * cols + cc]) { near = true; break; }
     }
-    if (near) { cells[i] = N_GOLD + 1; continue; }
+    if (near && N_OUTLINE) { cells[i] = N_GOLD + 1; continue; }
     const bx = Math.floor(c / B), by = Math.floor(r / B), wi = (((bx - by) % 7) + 7) % 7;
     if (WIPHALA[wi].color) cells[i] = flagNum(wi);
     else gold.push([i, (r / rows) * 0.8 + z * 0.2]);
@@ -122,7 +127,7 @@ export function buildGrid() {
     list.sort((a, b) => a[1] - b[1]);
     list.forEach(([i], j) => { cells[i] = base + Math.floor(j * k / list.length); });
   };
-  bin(fg, 1, N_GOLD);
-  bin(gold, 1, N_GOLD);
+  bin(fg, LETTER_GOLD_FROM, N_GOLD - LETTER_GOLD_FROM + 1);
+  bin(gold, 1, OUTLINE ? N_GOLD : LETTER_GOLD_FROM - 1);
   return { cols, rows, cells };
 }
