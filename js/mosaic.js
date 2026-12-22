@@ -65,7 +65,7 @@ export function palette() {
 // Swatch number for the wiphala color at index wi (not the yellow block).
 const flagNum = (wi) => N_GOLD + N_LETTER + N_OUTLINE + WIPHALA.slice(0, wi).filter(w => w.color).length + 1;
 
-// Gold for a background tile at height t (0 = top, light .. 1 = bottom, deep), jittered a little.
+// Gold for a background tile at height t (0 = top, light .. 1 = bottom, deep).
 // Clean gradient: every tile in a row is the same gold.
 export function goldAt(t) {
   return 1 + Math.max(0, Math.min(N_GOLD - 1, Math.floor(t * N_GOLD)));
