@@ -162,8 +162,9 @@ function draw() {
 }
 // ---- page background: tiles of the golds, light at the top to deep at the bottom
 const bg = document.getElementById("bg"), bctx = bg.getContext("2d");
-const TILE = 22; let bgCols = 0, bgRows = 0;
-function sizeBg() { bg.width = innerWidth * dpr; bg.height = innerHeight * dpr; bgCols = Math.ceil(innerWidth / TILE); bgRows = Math.ceil(innerHeight / TILE); }
+const BG_ROWS = 32;   // exactly one band per gold: the screen height is split into 32 equal rows of square tiles
+let TILE = 22, bgCols = 0, bgRows = BG_ROWS;
+function sizeBg() { bg.width = innerWidth * dpr; bg.height = innerHeight * dpr; TILE = innerHeight / BG_ROWS; bgRows = BG_ROWS; bgCols = Math.ceil(innerWidth / TILE); }
 const bgTile = (c, r) => { const n = goldAt((r + 0.5) / bgRows), l = photosByNum[n]; return { n, ph: l ? l[(c * 7 + r * 3) % l.length] : null }; };
 function drawBg() {
   bctx.setTransform(dpr, 0, 0, dpr, 0, 0); bctx.fillStyle = "#0b0a08"; bctx.fillRect(0, 0, innerWidth, innerHeight);
