@@ -129,9 +129,9 @@ function renderTabs() {
 function select(n) {
   cur = n; const p = pal[n];
   document.documentElement.style.setProperty("--sw", p.color);
-  $("swatch").style.setProperty("--swink", p.kind === "yellow" ? "#1b1608" : "#f6efe0");
+  $("swatch").style.setProperty("--swink", p.ink);
   $("swNum").textContent = "#" + n;
-  $("swStatus").textContent = localStorage.getItem(doneKey(n)) ? "Done, thank you!" : (p.kind === "yellow" ? "Find this yellow" : "Find this dark");
+  $("swStatus").textContent = localStorage.getItem(doneKey(n)) ? "Done, thank you!" : `Find this ${p.label}`;
   $("mTarget").style.background = p.color;
   renderTabs(); show("stepFind");
 }

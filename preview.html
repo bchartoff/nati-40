@@ -36,7 +36,7 @@ function draw(showNums) {
     const n = cells[r * cols + c], p = byN[n];
     ctx.fillStyle = p.color; ctx.fillRect(c * cs, r * cs, cs, cs);
     if (showNums) {
-      ctx.fillStyle = p.kind === "yellow" ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.45)";
+      ctx.fillStyle = p.ink === "#1b1608" ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.45)";
       ctx.font = "9px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(n, c * cs + cs / 2, r * cs + cs / 2);
     }

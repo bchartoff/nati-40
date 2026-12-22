@@ -132,7 +132,7 @@ function render() {
   $("sPhotos").textContent = shown.length;
   $("sPeople").textContent = new Set(shown.map(p => p.name.trim().toLowerCase())).size;
   $("sCovered").textContent = `${Object.keys(counts).length}/${pal.length}`;
-  $("grid").innerHTML = pal.map(p => `<div class="sw ${counts[p.n] ? "" : "missing"}" style="background:${p.color};color:${p.kind === "yellow" ? "#1b1608" : "#f6efe0"}" title="#${p.n}: ${counts[p.n] || 0} photos">${p.n}${counts[p.n] > 1 ? `<span class="c">${counts[p.n]}</span>` : ""}</div>`).join("");
+  $("grid").innerHTML = pal.map(p => `<div class="sw ${counts[p.n] ? "" : "missing"}" style="background:${p.color};color:${p.ink}" title="#${p.n}: ${counts[p.n] || 0} photos">${p.n}${counts[p.n] > 1 ? `<span class="c">${counts[p.n]}</span>` : ""}</div>`).join("");
   $("empty").classList.toggle("hide", state.photos.length > 0);
   $("list").innerHTML = [...state.photos].reverse().map(p => `
     <li class="${p.hidden ? "hidden" : ""}" style="--swc:${byN[p.num]?.color || "#555"}">
