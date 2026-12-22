@@ -197,7 +197,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 addEventListener("resize", resize); resize();
 (async () => {
   const q = new URLSearchParams(location.search);
-  if (q.has("demo")) { setPhotos(demoPhotos(parseInt(q.get("demo"), 10))); playReveal(); return; }
+  if (q.has("demo")) { document.getElementById("sub").textContent = "Test mode · placeholder photos · tap any square"; setPhotos(demoPhotos(parseInt(q.get("demo"), 10))); playReveal(); return; }
   try {
     const st = await loadReal();
     if (st === "hidden") { document.getElementById("veil").hidden = false; draw(); return; }

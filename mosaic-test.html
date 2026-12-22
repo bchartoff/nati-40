@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mosaic test</title>
+<script>
+  // Test view: the full mosaic filled with placeholder photos, no Supabase needed.
+  // /mosaic-test fills all 40 swatches; /mosaic-test?n=12 fills only 12.
+  const n = new URLSearchParams(location.search).get("n") || "40";
+  location.replace("mosaic.html?demo=" + encodeURIComponent(n));
+</script>
+</head>
+<body style="background:#0b0a08;color:#ccc;font-family:sans-serif">
+  <p><a href="mosaic.html?demo=40" style="color:#f2c94c">Open the test mosaic</a></p>
+</body>
+</html>
