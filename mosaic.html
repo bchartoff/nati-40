@@ -99,10 +99,10 @@ function fakePhoto(hex, seed, w, h, k = 1) { // k: how busy the texture is (0 = 
   for (let i = 0; i < 60; i++) { x.globalAlpha = (0.08 + rnd() * 0.18) * k; x.fillStyle = rnd() > .5 ? "#fff" : "#000"; x.beginPath(); x.ellipse(rnd() * w, rnd() * h, rnd() * w * .35, rnd() * h * .25, rnd() * 3, 0, 7); x.fill(); }
   x.globalAlpha = 1; return c;
 }
-function demoPhotos(count) {
+function demoPhotos(count, flat) {
   const keep = new Set(pal.map(p => p.n).sort((a, b) => ((a * 37) % 41) - ((b * 37) % 41)).slice(0, count || pal.length));
   return pal.filter(p => keep.has(p.n)).flatMap((p, i) => Array.from({ length: i % 5 === 0 ? 2 : 1 }, (_, j) => {
-    const crop = fakePhoto(p.color, p.n * 11 + j, 160, 160, 0.2);
+    const crop = fakePhoto(p.color, p.n * 11 + j, 160, 160, flat ? 0 : 0.2);   // ?flat: exact swatch colors, for design checks
     return { n: p.n, name: NAMES[(i + j * 7) % NAMES.length], message: NOTES[(i + j) % NOTES.length], crop, cropUrl: crop.toDataURL(), fullUrl: fakePhoto(p.color, i * 3 + j, 800, 600).toDataURL("image/jpeg", .8), cropBox: [0.35, 0.3, 0.3, 0.4] };
   }));
 }
@@ -233,7 +233,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 addEventListener("resize", resize); resize();
 (async () => {
   const q = new URLSearchParams(location.search);
-  if (q.has("demo")) { document.getElementById("sub").textContent = "Test mode · placeholder photos · tap any square"; setPhotos(demoPhotos(parseInt(q.get("demo"), 10))); playReveal(); return; } // COPY
+  if (q.has("demo")) { document.getElementById("sub").textContent = "Test mode · placeholder photos · tap any square"; setPhotos(demoPhotos(parseInt(q.get("demo"), 10), q.has("flat"))); playReveal(); return; } // COPY
   try {
     const st = await loadReal();
     if (st === "hidden") { document.getElementById("veil").hidden = false; draw(); return; }
