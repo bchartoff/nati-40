@@ -12,22 +12,27 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   body { display: flex; flex-direction: column; justify-content: center; height: 100dvh; overflow: hidden; }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  header, #stage, footer { position: relative; z-index: 1; pointer-events: none; }
+  #frame, #zoomui { pointer-events: auto; }
+  .plate { display: inline-block; background: rgba(11,10,8,.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 16px; padding: 10px 18px; box-shadow: 0 0 0 1px #2a261c; }
   header { padding: calc(14px + env(safe-area-inset-top)) 20px 10px; text-align: center; }
   header h1 { margin: 0; font: 800 26px/1.1 Fraunces, Georgia, serif; letter-spacing: .2px; }
   header h1 span { color: var(--gold); }
   header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
   #stage { position: relative; display: flex; justify-content: center; padding: 0 10px; }
-  #frame { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px #2a261c, 0 20px 60px rgba(0,0,0,.6); touch-action: none; background: #000; }
+  #frame { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 3px #0b0a08, 0 0 0 4px #3a3426, 0 20px 60px rgba(0,0,0,.7); touch-action: none; background: #000; }
   canvas { display: block; width: 100%; height: 100%; }
   #zoomui { display: flex; gap: 8px; margin-left: auto; }
   #zoomui button { width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(23,21,15,.85); color: var(--ink); font-size: 22px; line-height: 1; backdrop-filter: blur(6px); box-shadow: 0 0 0 1px #3a3426; }
   footer { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stats { display: flex; gap: 20px; }
   .stat b { display: block; font: 800 22px/1 Fraunces, Georgia, serif; color: var(--gold); }
   .stat small { color: var(--muted); font-size: 12px; }
   .hint { color: var(--muted); font-size: 12px; text-align: right; max-width: 160px; }
   /* bottom sheet */
-  #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .25s; }
-  #sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; background: var(--sheet); border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -10px 40px rgba(0,0,0,.5); max-height: 92dvh; overflow: auto; }
+  #scrim { position: fixed; inset: 0; z-index: 5; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #sheet { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; background: var(--sheet); border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -10px 40px rgba(0,0,0,.5); max-height: 92dvh; overflow: auto; }
   body.open #scrim { opacity: 1; pointer-events: auto; }
   body.open #sheet { transform: none; }
   .grab { width: 40px; height: 5px; border-radius: 3px; background: #3a3426; margin: 0 auto 12px; }
@@ -49,16 +54,17 @@
 </style>
 </head>
 <body>
-<header>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header><div class="plate">
   <h1>Happy 40th, <span>Nati!</span></h1>
   <p id="sub">Made by the people who love you · tap any square</p>
-</header>
+</div></header>
 <div id="stage"><div id="frame"><canvas id="cv"></canvas>
   <div id="veil" hidden><div><b>Shh, it’s a surprise.</b><span id="veilMsg">The mosaic appears at the big reveal.</span></div></div>
   </div></div>
 <footer>
-  <div class="stat"><b id="nPhotos">0</b><small>photos</small></div>
-  <div class="stat"><b id="nPeople">0</b><small>friends</small></div>
+  <div class="plate stats"><div class="stat"><b id="nPhotos">0</b><small>photos</small></div>
+  <div class="stat"><b id="nPeople">0</b><small>friends</small></div></div>
   <div id="zoomui"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div>
   
 </footer>
@@ -71,7 +77,7 @@
 </section>
 <script src="js/vendor/supabase.js"></script>
 <script type="module">
-import { buildGrid, palette } from "./js/mosaic.js";
+import { buildGrid, palette, goldAt } from "./js/mosaic.js";
 import { TINT, EMPTY_FADE } from "./js/config.js";
 const { cols, rows, cells } = buildGrid();
 const pal = palette(), byN = Object.fromEntries(pal.map(p => [p.n, p]));
@@ -93,9 +99,9 @@ function demoPhotos(count) {
     return { n: p.n, name: NAMES[(i + j * 7) % NAMES.length], crop, cropUrl: crop.toDataURL(), fullUrl: fakePhoto(p.color, i * 3 + j, 800, 600).toDataURL("image/jpeg", .8), cropBox: [0.35, 0.3, 0.3, 0.4] };
   }));
 }
-let photos = [], cellPhoto = new Array(cells.length);
+let photosByNum = {}, photos = [], cellPhoto = new Array(cells.length);
 function setPhotos(list) {
-  photos = list; const byNum = {}; list.forEach(p => (byNum[p.n] ||= []).push(p));
+  photos = list; const byNum = {}; list.forEach(p => (byNum[p.n] ||= []).push(p)); photosByNum = byNum;
   const seen = {}; cellPhoto = Array.from(cells, n => { const l = byNum[n]; if (!l) return null; seen[n] = (seen[n] || 0) + 1; return l[seen[n] % l.length]; });
   document.getElementById("nPhotos").textContent = list.length;
   document.getElementById("nPeople").textContent = new Set(list.map(p => p.name.trim().toLowerCase())).size;
@@ -106,7 +112,7 @@ async function loadReal() {
   const rows = await listPhotos();
   setPhotos(rows.map(r => {
     const crop = new Image(); crop.crossOrigin = "anonymous"; crop.decoding = "async";
-    crop.onload = () => draw(); crop.src = publicUrl(r.crop_path);
+    crop.onload = () => { draw(); drawBg(); }; crop.src = publicUrl(r.crop_path);
     return { n: r.num, name: r.name, crop, cropUrl: publicUrl(r.crop_path), fullUrl: publicUrl(r.full_path), cropBox: r.crop_box || [0, 0, 0, 0] };
   }));
   return "ok";
@@ -123,7 +129,7 @@ function fitFrame() { // largest box with the mosaic's shape that fits between h
 }
 function resize() {
   fitFrame(); const r = frame.getBoundingClientRect(); dpr = Math.min(3, devicePixelRatio || 1);
-  W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; clamp(); draw();
+  W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; clamp(); draw(); sizeBg(); drawBg();
 }
 const cell = () => W / cols * view.s;
 function clamp() { view.s = Math.min(12, Math.max(1, view.s)); view.x = Math.min(0, Math.max(W - W * view.s, view.x)); view.y = Math.min(0, Math.max(H - H * view.s, view.y)); }
@@ -148,9 +154,31 @@ function draw() {
     }
   }
 }
+// ---- page background: tiles of the golds, light at the top to deep at the bottom
+const bg = document.getElementById("bg"), bctx = bg.getContext("2d");
+const TILE = 22; let bgCols = 0, bgRows = 0;
+function sizeBg() { bg.width = innerWidth * dpr; bg.height = innerHeight * dpr; bgCols = Math.ceil(innerWidth / TILE); bgRows = Math.ceil(innerHeight / TILE); }
+const bgTile = (c, r) => { const n = goldAt(r / Math.max(1, bgRows - 1), c, r), l = photosByNum[n]; return { n, ph: l ? l[(c * 7 + r * 3) % l.length] : null }; };
+function drawBg() {
+  bctx.setTransform(dpr, 0, 0, dpr, 0, 0); bctx.fillStyle = "#0b0a08"; bctx.fillRect(0, 0, innerWidth, innerHeight);
+  const veiled = !document.getElementById("veil").hidden;
+  for (let r = 0; r < bgRows; r++) for (let c = 0; c < bgCols; c++) {
+    const { n, ph } = bgTile(c, r), x = c * TILE, y = r * TILE, s = TILE - 1;
+    if (!veiled && ph && ready(ph.crop) && ((c * 11 + r * 5) % 100) / 100 < reveal) bctx.drawImage(ph.crop, x, y, s, s);
+    else {
+      bctx.fillStyle = "#100e0b"; bctx.fillRect(x, y, s, s);
+      if (EMPTY_FADE > 0) { bctx.globalAlpha = EMPTY_FADE; bctx.fillStyle = byN[n].color; bctx.fillRect(x, y, s, s); bctx.globalAlpha = 1; }
+      bctx.strokeStyle = "#221e16"; bctx.lineWidth = 1; bctx.strokeRect(x + .5, y + .5, s - 1, s - 1);
+    }
+  }
+}
+bg.addEventListener("click", e => { // tap a background tile to see its photo
+  if (!document.getElementById("veil").hidden) return;
+  const { ph } = bgTile(Math.floor(e.clientX / TILE), Math.floor(e.clientY / TILE)); if (ph) open(ph);
+});
 // reveal animation (skipped with reduced motion)
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-function playReveal() { if (reduce) { reveal = 1; draw(); return; } const t0 = performance.now(); (function tick(t) { reveal = Math.min(1, (t - t0) / 1800); draw(); if (reveal < 1) requestAnimationFrame(tick); })(t0); }
+function playReveal() { if (reduce) { reveal = 1; draw(); drawBg(); return; } const t0 = performance.now(); (function tick(t) { reveal = Math.min(1, (t - t0) / 1800); draw(); drawBg(); if (reveal < 1) requestAnimationFrame(tick); })(t0); }
 
 const pts = new Map(); let moved = false, last = null, lastTap = 0;
 frame.addEventListener("pointerdown", e => { frame.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; last = snapshot(); });

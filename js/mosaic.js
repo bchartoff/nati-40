@@ -20,17 +20,17 @@ export const MARGIN = 4;     // cells left/right of the text
 export const MARGIN_Y = 9;   // cells above/below (taller, phone-shaped picture)
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
 
-// 40 swatches: 24 golds for the letters, 2 near-blacks outlining them,
-// and the 7 wiphala colors x 2 shades for the background.
-export const N_GOLD = 24, N_OUTLINE = 2, FLAG_SHADES = 2;
+// 40 swatches: 33 golds (letters, the flag's yellow block, and the page background),
+// 1 black outlining the letters, and one swatch for each other wiphala color.
+export const N_GOLD = 33, N_OUTLINE = 1;
 export const WIPHALA = [ // order along each row; the white diagonal runs top-left to bottom-right
-  { name: "white",  shades: ["#ffffff", "#e9e6df"] },
-  { name: "yellow", shades: ["#fdda05", "#e9c400"] },
-  { name: "orange", shades: ["#ee7b13", "#d46a0c"] },
-  { name: "red",    shades: ["#dc151b", "#b80f14"] },
-  { name: "purple", shades: ["#762d66", "#5e2251"] },
-  { name: "blue",   shades: ["#1147ae", "#0c3889"] },
-  { name: "green",  shades: ["#078731", "#056c27"] },
+  { name: "white",  color: "#ffffff" },
+  { name: "yellow", color: null },      // filled with the golds
+  { name: "orange", color: "#ee7b13" },
+  { name: "red",    color: "#dc151b" },
+  { name: "purple", color: "#762d66" },
+  { name: "blue",   color: "#1147ae" },
+  { name: "green",  color: "#078731" },
 ];
 
 // Each swatch: n, kind ("gold" | "outline" | "flag"), color, label (what to look for), ink (text color on it)
@@ -38,13 +38,21 @@ export function palette() {
   const out = [];
   for (let i = 0; i < N_GOLD; i++) {
     const t = i / (N_GOLD - 1);
-    out.push({ n: i + 1, kind: "gold", label: "yellow", color: hsl(56 - 16 * t, 95 - 10 * t, 84 - 38 * t) });
+    out.push({ n: i + 1, kind: "gold", label: "yellow", color: hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
   }
-  ["#16130f", "#2a241c"].forEach((c, i) => out.push({ n: N_GOLD + i + 1, kind: "outline", label: "black", color: c }));
-  WIPHALA.forEach((w, wi) => w.shades.forEach((c, si) =>
-    out.push({ n: N_GOLD + N_OUTLINE + wi * FLAG_SHADES + si + 1, kind: "flag", label: w.name, color: c })));
+  out.push({ n: N_GOLD + 1, kind: "outline", label: "black", color: "#16130f" });
+  WIPHALA.filter(w => w.color).forEach((w, i) =>
+    out.push({ n: N_GOLD + N_OUTLINE + i + 1, kind: "flag", label: w.name, color: w.color }));
   out.forEach(p => { p.ink = lum(p.color) > 0.45 ? "#1b1608" : "#f6efe0"; });
   return out;
+}
+// Swatch number for the wiphala color at index wi (not the yellow block).
+const flagNum = (wi) => N_GOLD + N_OUTLINE + WIPHALA.slice(0, wi).filter(w => w.color).length + 1;
+
+// Gold for a background tile at height t (0 = top, light .. 1 = bottom, deep), jittered a little.
+export function goldAt(t, c, r) {
+  const j = (noise(c + 101, r + 37) - 0.5) * 0.06;
+  return 1 + Math.max(0, Math.min(N_GOLD - 1, Math.floor((t + j) * N_GOLD)));
 }
 
 function lum(hex) {
@@ -90,12 +98,10 @@ export function buildGrid() {
   });
 
   // Letters: golds, light at the top of each line to deep at the bottom, split into equal bins.
-  // Outline: every background cell touching a letter. Background: the wiphala, 7x7 square
-  // blocks centered on the picture (the pattern continues past the top and bottom).
+  // Outline: every background cell touching a letter. Background: one 7x7 wiphala
+  // stretched to fill the picture; its yellow block uses the golds, light to deep top to bottom.
   const cells = new Int8Array(cols * rows);
-  const fg = [], ring = [];
-  const flag = Array.from({ length: WIPHALA.length }, () => []);
-  const B = cols / 7, offY = (rows - 7 * B) / 2;
+  const fg = [], gold = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const i = r * cols + c, z = noise(c, r);
     if (lit[i]) { fg.push([i, tline[i] * 0.75 + z * 0.25]); continue; }
@@ -104,16 +110,16 @@ export function buildGrid() {
       const rr = r + dy, cc = c + dx;
       if (rr >= 0 && rr < rows && cc >= 0 && cc < cols && lit[rr * cols + cc]) { near = true; break; }
     }
-    if (near) { ring.push([i, z]); continue; }
-    const bx = Math.min(6, Math.floor(c / B)), by = Math.floor((r - offY) / B);
-    flag[(((bx - by) % 7) + 7) % 7].push([i, z]);
+    if (near) { cells[i] = N_GOLD + 1; continue; }
+    const bx = Math.floor(c * 7 / cols), by = Math.floor(r * 7 / rows), wi = (((bx - by) % 7) + 7) % 7;
+    if (WIPHALA[wi].color) cells[i] = flagNum(wi);
+    else gold.push([i, (r / rows) * 0.8 + z * 0.2]);
   }
   const bin = (list, base, k) => {
     list.sort((a, b) => a[1] - b[1]);
     list.forEach(([i], j) => { cells[i] = base + Math.floor(j * k / list.length); });
   };
   bin(fg, 1, N_GOLD);
-  bin(ring, N_GOLD + 1, N_OUTLINE);
-  flag.forEach((list, wi) => bin(list, N_GOLD + N_OUTLINE + wi * FLAG_SHADES + 1, FLAG_SHADES));
+  bin(gold, 1, N_GOLD);
   return { cols, rows, cells };
 }
