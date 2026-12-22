@@ -143,7 +143,14 @@ export function buildGrid() {
     list.forEach(([i], j) => { cells[i] = base + Math.floor(j * k / list.length); });
   };
   if (N_LETTER) fg.forEach(([i]) => { cells[i] = N_GOLD + 1 + LETTER_SET.indexOf(LETTER_COLORS[glyph[i]]); });
-  else bin(fg, LETTER_GOLD_FROM, N_GOLD - LETTER_GOLD_FROM + 1);
+  else {
+    // Clean gradient: every row of letter squares is one gold, light at the top of HAPPY to deep at
+    // the bottom of NATI! (42 rows over the golds, so a few golds cover two rows).
+    const k = N_GOLD - LETTER_GOLD_FROM + 1;
+    const rowsUsed = [...new Set(fg.map(([i]) => Math.floor(i / cols)))].sort((a, b) => a - b);
+    const rank = new Map(rowsUsed.map((r, j) => [r, j]));
+    fg.forEach(([i]) => { cells[i] = LETTER_GOLD_FROM + Math.floor(rank.get(Math.floor(i / cols)) * k / rowsUsed.length); });
+  }
   bin(gold, 1, OUTLINE ? N_GOLD : LETTER_GOLD_FROM - 1);
   return { cols, rows, cells, glyph };
 }
