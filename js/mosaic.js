@@ -26,15 +26,11 @@ const GLYPH_NUDGE_X = { "!": -1 }; // nudge a character right (+) or left (-) th
 // 40 swatches: golds (letters and the page background), an optional black letter outline,
 // and one flat swatch for each of the 7 wiphala colors.
 // OUTLINE: a black edge around the letters (true) or none (false). Without it the 40th swatch becomes one more gold.
-export const OUTLINE = false;
+export const OUTLINE = true;
 // LETTER_COLORS: one flat yellow per letter (H A P P Y / 4 0 T H / N A T I !), each picked for the most
 // contrast against the flag squares that letter sits on. Letters that share a color share a swatch.
 // Set to null for a gradient of golds instead.
-export const LETTER_COLORS = [
-  "#93691f", "#8f8424", "#8f8424", "#fffb00", "#ffa200",   // H A P P Y
-  "#ffa200", "#ffa200", "#93691f", "#8f8424",              // 4 0 T H
-  "#fffb00", "#fffb00", "#ffa200", "#ffa200", "#93691f",   // N A T I !
-];
+export const LETTER_COLORS = null;
 const LETTER_SET = LETTER_COLORS ? [...new Set(LETTER_COLORS)] : [];
 export const N_LETTER = LETTER_SET.length;
 export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 33 - N_OUTLINE - N_LETTER;
