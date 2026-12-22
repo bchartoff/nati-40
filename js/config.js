@@ -6,6 +6,7 @@ export const BUCKET = "photos";
 // How strongly each photo is tinted toward its swatch color in the mosaic (0 = none, 1 = solid color).
 export const TINT = 0;
 
+// COPY: each person's name below appears on their upload page ("Hi Sue! Your mission").
 // Who hunts which swatch. Each person's link is  …/?p=<code>
 // One person can have several numbers, and several people can share one.
 // Anyone can also use  …/?n=<number>  for a single swatch.

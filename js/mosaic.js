@@ -1,3 +1,4 @@
+// Text people see is marked COPY. Search this file for "COPY" to edit wording.
 // Mosaic definition: builds the "HAPPY / 40TH / NATI!" cell grid and the 40-swatch palette.
 // Deterministic: same output every time, so a cell's number never changes.
 
@@ -14,7 +15,7 @@ export const FONT = { // 5x7 pixel font, '#' = filled
   "!": ["..#..","..#..","..#..","..#..","..#..",".....","..#.."],
 };
 
-export const LINES = ["HAPPY", "40TH", "NATI!"];
+export const LINES = ["HAPPY", "40TH", "NATI!"]; // COPY: the big mosaic message. Only letters in FONT above can be used; add a 5x7 shape there for any new letter.
 export const SCALE = 2;      // cells per font pixel
 const MIN_MARGIN = 4;        // at least this many cells around the text
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
@@ -22,7 +23,7 @@ const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
 // 40 swatches: 33 golds (letters, the flag's yellow block, and the page background),
 // 1 black outlining the letters, and one swatch for each other wiphala color.
 export const N_GOLD = 33, N_OUTLINE = 1;
-export const WIPHALA = [ // order along each row; the white diagonal runs top-left to bottom-right
+export const WIPHALA = [ // COPY: each name shows on the upload page as "Find this <name>" // order along each row; the white diagonal runs top-left to bottom-right
   { name: "white",  color: "#ffffff" },
   { name: "yellow", color: null },      // filled with the golds
   { name: "orange", color: "#ee7b13" },
@@ -37,9 +38,9 @@ export function palette() {
   const out = [];
   for (let i = 0; i < N_GOLD; i++) {
     const t = i / (N_GOLD - 1);
-    out.push({ n: i + 1, kind: "gold", label: "yellow", color: hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
+    out.push({ n: i + 1, kind: "gold", label: "yellow", /* COPY: "Find this yellow" */ color: hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
   }
-  out.push({ n: N_GOLD + 1, kind: "outline", label: "black", color: "#16130f" });
+  out.push({ n: N_GOLD + 1, kind: "outline", label: "black", /* COPY: "Find this black" */ color: "#16130f" });
   WIPHALA.filter(w => w.color).forEach((w, i) =>
     out.push({ n: N_GOLD + N_OUTLINE + i + 1, kind: "flag", label: w.name, color: w.color }));
   out.forEach(p => { p.ink = lum(p.color) > 0.45 ? "#1b1608" : "#f6efe0"; });

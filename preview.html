@@ -1,9 +1,10 @@
 <!doctype html>
+<!-- Every bit of text people see is marked COPY. Search this file for "COPY" to edit wording. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mosaic preview</title>
+<title>Mosaic preview</title> <!-- COPY -->
 <style>
   body { margin: 0; background: #111; color: #eee; font: 14px system-ui, sans-serif; }
   header { padding: 12px 16px; }
@@ -16,9 +17,9 @@
 </head>
 <body>
 <header>
-  <strong>Mosaic preview</strong>
+  <strong>Mosaic preview</strong> <!-- COPY -->
   <span id="info"></span>
-  <label><input type="checkbox" id="nums"> show numbers</label>
+  <label><input type="checkbox" id="nums"> show numbers</label> <!-- COPY -->
 </header>
 <canvas id="c"></canvas>
 <div id="legend"></div>
@@ -27,7 +28,7 @@ import { buildGrid, palette } from "./js/mosaic.js";
 const { cols, rows, cells } = buildGrid();
 const pal = palette(), byN = Object.fromEntries(pal.map(p => [p.n, p]));
 const counts = {}; cells.forEach(n => counts[n] = (counts[n] || 0) + 1);
-document.getElementById("info").textContent = ` — ${cols} × ${rows} = ${cols * rows} cells, ${pal.length} swatches`;
+document.getElementById("info").textContent = ` — ${cols} × ${rows} = ${cols * rows} cells, ${pal.length} swatches`; // COPY
 const cv = document.getElementById("c"), cs = 24;
 cv.width = cols * cs; cv.height = rows * cs;
 const ctx = cv.getContext("2d");
@@ -45,7 +46,7 @@ function draw(showNums) {
 draw(false);
 document.getElementById("nums").onchange = e => draw(e.target.checked);
 document.getElementById("legend").innerHTML = pal.map(p =>
-  `<div class="sw"><div class="chip" style="background:${p.color}"></div><div>#${p.n}<br><small>${p.color} · ${counts[p.n] || 0} cells</small></div></div>`).join("");
+  `<div class="sw"><div class="chip" style="background:${p.color}"></div><div>#${p.n}<br><small>${p.color} · ${counts[p.n] || 0} cells</small></div></div>`).join(""); // COPY
 </script>
 </body>
 </html>
