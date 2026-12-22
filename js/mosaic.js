@@ -16,8 +16,7 @@ export const FONT = { // 5x7 pixel font, '#' = filled
 
 export const LINES = ["HAPPY", "40TH", "NATI!"];
 export const SCALE = 2;      // cells per font pixel
-export const MARGIN = 4;     // cells left/right of the text
-export const MARGIN_Y = 9;   // cells above/below (taller, phone-shaped picture)
+const MIN_MARGIN = 4;        // at least this many cells around the text
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
 
 // 40 swatches: 33 golds (letters, the flag's yellow block, and the page background),
@@ -79,7 +78,10 @@ export function buildGrid() {
   const lineW = (s) => s.length * 5 + (s.length - 1) * GLYPH_GAP;
   const textW = Math.max(...LINES.map(lineW));
   const textH = LINES.length * 7 + (LINES.length - 1) * LINE_GAP;
-  const cols = textW * SCALE + MARGIN * 2, rows = textH * SCALE + MARGIN_Y * 2;
+  // Square picture whose side is a multiple of 7, so the 7x7 wiphala gets 49 identical square blocks.
+  const need = Math.max(textW, textH) * SCALE + MIN_MARGIN * 2;
+  const B = Math.ceil(need / 7), cols = B * 7, rows = B * 7;
+  const MARGIN = Math.floor((cols - textW * SCALE) / 2), MARGIN_Y = Math.floor((rows - textH * SCALE) / 2);
   const lit = new Uint8Array(cols * rows), tline = new Float32Array(cols * rows);
 
   LINES.forEach((line, li) => {
@@ -99,7 +101,7 @@ export function buildGrid() {
 
   // Letters: golds, light at the top of each line to deep at the bottom, split into equal bins.
   // Outline: every background cell touching a letter. Background: one 7x7 wiphala
-  // stretched to fill the picture; its yellow block uses the golds, light to deep top to bottom.
+  // of identical square blocks; its yellow block uses the golds, light to deep top to bottom.
   const cells = new Int8Array(cols * rows);
   const fg = [], gold = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -111,7 +113,7 @@ export function buildGrid() {
       if (rr >= 0 && rr < rows && cc >= 0 && cc < cols && lit[rr * cols + cc]) { near = true; break; }
     }
     if (near) { cells[i] = N_GOLD + 1; continue; }
-    const bx = Math.floor(c * 7 / cols), by = Math.floor(r * 7 / rows), wi = (((bx - by) % 7) + 7) % 7;
+    const bx = Math.floor(c / B), by = Math.floor(r / B), wi = (((bx - by) % 7) + 7) % 7;
     if (WIPHALA[wi].color) cells[i] = flagNum(wi);
     else gold.push([i, (r / rows) * 0.8 + z * 0.2]);
   }
