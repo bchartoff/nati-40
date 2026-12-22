@@ -15,5 +15,7 @@ and crop to the matching spot. The crops tile together into "HAPPY 40TH NATI!".
 - `supabase/counts.sql`: adds the per-color photo counts to existing databases (run once; new setups already have it)
 - `supabase/message.sql`: adds the optional message to existing databases (run once; new setups already have it)
 
+Docs: `docs/` (setup, reveal day). For AI assistants: `CLAUDE.md` and skills in `.claude/skills/`.
+
 Reveal day: open admin.html and tap Reveal (or in Supabase, set `settings.revealed` to true).
 Run locally: `python3 -m http.server`, then open http://localhost:8000.
