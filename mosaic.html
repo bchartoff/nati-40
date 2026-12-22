@@ -141,7 +141,9 @@ function draw() {
       ctx.drawImage(ph.crop, x, y, s, s);
       ctx.globalAlpha = TINT; ctx.fillStyle = sw; ctx.fillRect(x, y, s, s); ctx.globalAlpha = 1;
     } else {
-      ctx.globalAlpha = EMPTY_FADE; ctx.fillStyle = sw; ctx.fillRect(x, y, s, s); ctx.globalAlpha = 1;
+      ctx.fillStyle = "#100e0b"; ctx.fillRect(x, y, s, s);              // blank square
+      if (EMPTY_FADE > 0) { ctx.globalAlpha = EMPTY_FADE; ctx.fillStyle = sw; ctx.fillRect(x, y, s, s); ctx.globalAlpha = 1; }
+      if (cs > 5) { ctx.strokeStyle = "#2b261c"; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, s - 1, s - 1); }
       if (cs > 16) { ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = `${Math.round(cs * .32)}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(n, x + s / 2, y + s / 2); }
     }
   }

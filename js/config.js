@@ -15,5 +15,5 @@ export const PEOPLE = {
   // janet: { name: "Janet", nums: [12] },
 };
 
-// Squares still waiting for a photo show their swatch color at this strength (1 = full color).
-export const EMPTY_FADE = 0.2;
+// Squares still waiting for a photo: 0 = blank outline with its number (hides the message), up to 1 = full swatch color.
+export const EMPTY_FADE = 0;
