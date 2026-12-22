@@ -27,10 +27,16 @@ const GLYPH_NUDGE_X = { "!": -1 }; // nudge a character right (+) or left (-) th
 // and one flat swatch for each of the 7 wiphala colors.
 // OUTLINE: a black edge around the letters (true) or none (false). Without it the 40th swatch becomes one more gold.
 export const OUTLINE = false;
-// LETTER_COLOR: one flat color for every letter square (picked for the most contrast against all the
-// flag colors), or null for a gradient of golds.
-export const LETTER_COLOR = "#9a851c";
-export const N_LETTER = LETTER_COLOR ? 1 : 0;
+// LETTER_COLORS: one flat yellow per letter (H A P P Y / 4 0 T H / N A T I !), each picked for the most
+// contrast against the flag squares that letter sits on. Letters that share a color share a swatch.
+// Set to null for a gradient of golds instead.
+export const LETTER_COLORS = [
+  "#93691f", "#8f8424", "#8f8424", "#fffb00", "#ffa200",   // H A P P Y
+  "#ffa200", "#ffa200", "#93691f", "#8f8424",              // 4 0 T H
+  "#fffb00", "#fffb00", "#ffa200", "#ffa200", "#93691f",   // N A T I !
+];
+const LETTER_SET = LETTER_COLORS ? [...new Set(LETTER_COLORS)] : [];
+export const N_LETTER = LETTER_SET.length;
 export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 33 - N_OUTLINE - N_LETTER;
 // Letters use the deeper golds (from this number up), so they stay readable on the flag's
 // yellow and white squares without an outline. The paler golds show only in the page background.
@@ -52,7 +58,7 @@ export function palette() {
     const t = i / (N_GOLD - 1);
     out.push({ n: i + 1, kind: "gold", label: "yellow", /* COPY: "Find this yellow" */ color: hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
   }
-  if (N_LETTER) out.push({ n: N_GOLD + 1, kind: "letter", label: "yellow", /* COPY: "Find this yellow" */ color: LETTER_COLOR });
+  LETTER_SET.forEach((color, i) => out.push({ n: N_GOLD + 1 + i, kind: "letter", label: "yellow", /* COPY: "Find this yellow" */ color }));
   if (N_OUTLINE) out.push({ n: N_GOLD + N_LETTER + 1, kind: "outline", label: "black", /* COPY: "Find this black" */ color: "#16130f" });
   WIPHALA.filter(w => w.color).forEach((w, i) =>
     out.push({ n: N_GOLD + N_LETTER + N_OUTLINE + i + 1, kind: "flag", label: w.name, color: w.color }));
@@ -97,17 +103,19 @@ export function buildGrid() {
   const need = Math.max(textW, textH) * SCALE + MIN_MARGIN * 2;
   const B = Math.ceil(need / 7), cols = B * 7, rows = B * 7;
   const MARGIN = Math.floor((cols - textW * SCALE) / 2), MARGIN_Y = Math.floor((rows - textH * SCALE) / 2);
-  const lit = new Uint8Array(cols * rows), tline = new Float32Array(cols * rows);
+  const lit = new Uint8Array(cols * rows), tline = new Float32Array(cols * rows), glyph = new Int8Array(cols * rows).fill(-1);
+  let gi = -1;
 
   LINES.forEach((line, li) => {
     const x0 = Math.floor((textW - lineW(line)) / 2), y0 = li * (7 + LINE_GAP);
     [...line].forEach((ch, ci) => {
+      gi++;
       const g = FONT[ch], gx = x0 + [...line].slice(0, ci).reduce((w, c2) => w + gw(c2) + GLYPH_GAP, 0);
       for (let fy = 0; fy < 7; fy++) for (let fx = 0; fx < gw(ch); fx++) {
         if (g[fy][fx] !== "#") continue;
         for (let sy = 0; sy < SCALE; sy++) for (let sx = 0; sx < SCALE; sx++) {
           const c = MARGIN + (LINE_SHIFT_X[li] || 0) + (GLYPH_NUDGE_X[ch] || 0) + (gx + fx) * SCALE + sx, r = MARGIN_Y + (LINE_SHIFT[li] || 0) + (y0 + fy) * SCALE + sy;
-          lit[r * cols + c] = 1;
+          lit[r * cols + c] = 1; glyph[r * cols + c] = gi;
           tline[r * cols + c] = (fy * SCALE + sy) / (7 * SCALE - 1);
         }
       }
@@ -136,8 +144,8 @@ export function buildGrid() {
     list.sort((a, b) => a[1] - b[1]);
     list.forEach(([i], j) => { cells[i] = base + Math.floor(j * k / list.length); });
   };
-  if (N_LETTER) fg.forEach(([i]) => { cells[i] = N_GOLD + 1; });
+  if (N_LETTER) fg.forEach(([i]) => { cells[i] = N_GOLD + 1 + LETTER_SET.indexOf(LETTER_COLORS[glyph[i]]); });
   else bin(fg, LETTER_GOLD_FROM, N_GOLD - LETTER_GOLD_FROM + 1);
   bin(gold, 1, OUTLINE ? N_GOLD : LETTER_GOLD_FROM - 1);
-  return { cols, rows, cells };
+  return { cols, rows, cells, glyph };
 }
