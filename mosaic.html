@@ -162,7 +162,7 @@ function draw() {
 const bg = document.getElementById("bg"), bctx = bg.getContext("2d");
 const TILE = 22; let bgCols = 0, bgRows = 0;
 function sizeBg() { bg.width = innerWidth * dpr; bg.height = innerHeight * dpr; bgCols = Math.ceil(innerWidth / TILE); bgRows = Math.ceil(innerHeight / TILE); }
-const bgTile = (c, r) => { const n = goldAt(r / Math.max(1, bgRows - 1), c, r), l = photosByNum[n]; return { n, ph: l ? l[(c * 7 + r * 3) % l.length] : null }; };
+const bgTile = (c, r) => { const n = goldAt((r + 0.5) / bgRows), l = photosByNum[n]; return { n, ph: l ? l[(c * 7 + r * 3) % l.length] : null }; };
 function drawBg() {
   bctx.setTransform(dpr, 0, 0, dpr, 0, 0); bctx.fillStyle = "#0b0a08"; bctx.fillRect(0, 0, innerWidth, innerHeight);
   const veiled = !document.getElementById("veil").hidden;

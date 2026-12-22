@@ -66,9 +66,9 @@ export function palette() {
 const flagNum = (wi) => N_GOLD + N_LETTER + N_OUTLINE + WIPHALA.slice(0, wi).filter(w => w.color).length + 1;
 
 // Gold for a background tile at height t (0 = top, light .. 1 = bottom, deep), jittered a little.
-export function goldAt(t, c, r) {
-  const j = (noise(c + 101, r + 37) - 0.5) * 0.06;
-  return 1 + Math.max(0, Math.min(N_GOLD - 1, Math.floor((t + j) * N_GOLD)));
+// Clean gradient: every tile in a row is the same gold.
+export function goldAt(t) {
+  return 1 + Math.max(0, Math.min(N_GOLD - 1, Math.floor(t * N_GOLD)));
 }
 
 function lum(hex) {
