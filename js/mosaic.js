@@ -11,7 +11,7 @@ export const FONT = { // 5x7 pixel font, '#' = filled
   "0": [".###.","#...#","#...#","#...#","#...#","#...#",".###."],
   T: ["#####","..#..","..#..","..#..","..#..","..#..","..#.."],
   N: ["#...#","##..#","#.#.#","#..##","#...#","#...#","#...#"],
-  I: [".###.","..#..","..#..","..#..","..#..","..#..",".###."],
+  I: ["###",".#.",".#.",".#.",".#.",".#.","###"],   // trimmed to 3 wide so T-I and I-! spacing matches the other letters
   "!": ["#","#","#","#","#",".","#"],   // one column wide, so it sits close to the letter before it
 };
 
@@ -22,7 +22,7 @@ const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
 const EXTRA_GAP = 1;               // extra cells of space between letters, on top of GLYPH_GAP
 const LINE_SHIFT = [2, 3, 1];      // nudge each line down this many cells (HAPPY, 40TH, NATI!)
 const LINE_SHIFT_X = [0, 0, 1];    // nudge each line right this many cells
-const GLYPH_NUDGE_X = { "!": -1 }; // nudge a character right (+) or left (-) this many cells
+const GLYPH_NUDGE_X = {};           // nudge a character right (+) or left (-) this many cells
 
 // 40 swatches: golds (letters and the page background), an optional black letter outline,
 // and one flat swatch for each of the 7 wiphala colors.
