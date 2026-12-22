@@ -19,7 +19,7 @@ export const LINES = ["HAPPY", "40TH", "NATI!"]; // COPY: the big mosaic message
 export const SCALE = 2;      // cells per font pixel
 const MIN_MARGIN = 4;        // at least this many cells around the text
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
-const LINE_SHIFT = [2, 2, 0];      // nudge each line down this many cells (HAPPY, 40TH, NATI!)
+const LINE_SHIFT = [2, 3, 1];      // nudge each line down this many cells (HAPPY, 40TH, NATI!)
 const LINE_SHIFT_X = [0, 0, 1];    // nudge each line right this many cells
 const GLYPH_NUDGE_X = { "!": -1 }; // nudge a character right (+) or left (-) this many cells
 
