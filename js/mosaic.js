@@ -12,13 +12,14 @@ export const FONT = { // 5x7 pixel font, '#' = filled
   T: ["#####","..#..","..#..","..#..","..#..","..#..","..#.."],
   N: ["#...#","##..#","#.#.#","#..##","#...#","#...#","#...#"],
   I: [".###.","..#..","..#..","..#..","..#..","..#..",".###."],
-  "!": ["..#..","..#..","..#..","..#..","..#..",".....","..#.."],
+  "!": ["#","#","#","#","#",".","#"],   // one column wide, so it sits close to the letter before it
 };
 
 export const LINES = ["HAPPY", "40TH", "NATI!"]; // COPY: the big mosaic message. Only letters in FONT above can be used; add a 5x7 shape there for any new letter.
 export const SCALE = 2;      // cells per font pixel
 const MIN_MARGIN = 4;        // at least this many cells around the text
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
+const LINE_SHIFT = [2, 2, 0];      // nudge each line down this many cells (HAPPY, 40TH, NATI!)
 
 // 40 swatches: golds (letters and the page background), an optional black letter outline,
 // and one flat swatch for each of the 7 wiphala colors.
@@ -81,7 +82,8 @@ function noise(x, y) { // deterministic 0..1
 
 // Returns { cols, rows, cells: Int8Array of swatch numbers (row-major) }
 export function buildGrid() {
-  const lineW = (s) => s.length * 5 + (s.length - 1) * GLYPH_GAP;
+  const gw = (ch) => FONT[ch][0].length;
+  const lineW = (s) => [...s].reduce((w, ch) => w + gw(ch), 0) + (s.length - 1) * GLYPH_GAP;
   const textW = Math.max(...LINES.map(lineW));
   const textH = LINES.length * 7 + (LINES.length - 1) * LINE_GAP;
   // Square picture whose side is a multiple of 7, so the 7x7 wiphala gets 49 identical square blocks.
@@ -93,11 +95,11 @@ export function buildGrid() {
   LINES.forEach((line, li) => {
     const x0 = Math.floor((textW - lineW(line)) / 2), y0 = li * (7 + LINE_GAP);
     [...line].forEach((ch, ci) => {
-      const g = FONT[ch], gx = x0 + ci * (5 + GLYPH_GAP);
-      for (let fy = 0; fy < 7; fy++) for (let fx = 0; fx < 5; fx++) {
+      const g = FONT[ch], gx = x0 + [...line].slice(0, ci).reduce((w, c2) => w + gw(c2) + GLYPH_GAP, 0);
+      for (let fy = 0; fy < 7; fy++) for (let fx = 0; fx < gw(ch); fx++) {
         if (g[fy][fx] !== "#") continue;
         for (let sy = 0; sy < SCALE; sy++) for (let sx = 0; sx < SCALE; sx++) {
-          const c = MARGIN + (gx + fx) * SCALE + sx, r = MARGIN_Y + (y0 + fy) * SCALE + sy;
+          const c = MARGIN + (gx + fx) * SCALE + sx, r = MARGIN_Y + (LINE_SHIFT[li] || 0) + (y0 + fy) * SCALE + sy;
           lit[r * cols + c] = 1;
           tline[r * cols + c] = (fy * SCALE + sy) / (7 * SCALE - 1);
         }
