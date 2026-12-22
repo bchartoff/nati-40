@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin · Nati's 40th</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0a08; --card:#17150f; --line:#2c271c; --ink:#f6efe0; --muted:#a59c88; --gold:#f2c94c; --red:#ff8a75; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Inter, system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+  h1 { margin: 0 0 4px; font: 800 28px/1.1 Fraunces, Georgia, serif; }
+  h2 { margin: 0 0 10px; font: 700 19px/1.2 Fraunces, Georgia, serif; }
+  p { margin: 0 0 10px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-top: 14px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--gold); color: #1b1608; font: 600 16px Inter, sans-serif; cursor: pointer; width: 100%; margin-top: 10px; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.danger { background: transparent; color: var(--red); border: 1px solid #5a2a22; }
+  .btn:disabled { opacity: .5; }
+  input { width: 100%; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #0f0d09; color: var(--ink); font: 17px Inter, sans-serif; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 6px 0; }
+  .state { display: flex; align-items: center; gap: 12px; }
+  .dot { width: 14px; height: 14px; border-radius: 7px; background: #5d574a; flex: none; }
+  .dot.on { background: #6bd48a; box-shadow: 0 0 12px #6bd48a; }
+  .state b { font: 700 20px Fraunces, Georgia, serif; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+  .stats div { background: #0f0d09; border-radius: 12px; padding: 10px; text-align: center; }
+  .stats b { display: block; font: 800 24px Fraunces, Georgia, serif; color: var(--gold); }
+  .stats small { color: var(--muted); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .sw { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; position: relative; }
+  .sw.missing { opacity: .35; }
+  .sw .c { position: absolute; right: -4px; top: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: #1b1608; font-size: 11px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  li img { display: block; width: 52px; height: 52px; border-radius: 8px; object-fit: cover; overflow: hidden; color: transparent; background: #222; box-shadow: 0 0 0 3px var(--swc); }
+  li .who { flex: 1; min-width: 0; }
+  li .who b { display: block; }
+  li .who small { color: var(--muted); }
+  li.hidden .who, li.hidden img { opacity: .4; }
+  li button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 500 14px Inter, sans-serif; }
+  .msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .msg.err { color: var(--red); }
+  .row { display: flex; gap: 10px; } .row .btn { margin-top: 10px; }
+  a { color: var(--gold); }
+  a.btn { text-decoration: none; color: var(--ink); }
+  li a { flex: none; display: block; width: 52px; height: 52px; font-size: 0; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mosaic admin</h1>
+  <p>Reveal the mosaic, see who's sent photos, and clear out tests.</p>
+
+  <section id="login" class="card">
+    <label for="pass">Admin password</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <button id="go" class="btn" type="button">Unlock</button>
+    <div id="loginMsg" class="msg" role="alert"></div>
+  </section>
+
+  <div id="panel" class="hide">
+    <section class="card">
+      <div class="state"><span id="dot" class="dot"></span><b id="stateText">Hidden</b></div>
+      <p id="stateHelp" style="margin-top:6px">Guests can upload but can't see the mosaic.</p>
+      <button id="toggle" class="btn" type="button">Reveal the mosaic</button>
+      <div class="row"><a class="btn ghost" href="mosaic.html" target="_blank" rel="noopener">Open the mosaic</a><button id="refresh" class="btn ghost" type="button">Refresh</button></div>
+      <div id="msg" class="msg" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>Progress</h2>
+      <div class="stats">
+        <div><b id="sPhotos">0</b><small>photos</small></div>
+        <div><b id="sPeople">0</b><small>people</small></div>
+        <div><b id="sCovered">0/40</b><small>swatches</small></div>
+      </div>
+      <div id="grid" class="grid" aria-label="Swatches; faded ones have no photo yet"></div>
+    </section>
+
+    <section class="card">
+      <h2>Submissions</h2>
+      <ul id="list"></ul>
+      <p id="empty">No photos yet.</p>
+    </section>
+
+    <section class="card">
+      <h2>Reset</h2>
+      <p>Deletes every submission and hides the mosaic again. Use it to clear out test photos. The image files stay in Supabase Storage until you delete them there.</p>
+      <label for="confirm">Type RESET to confirm</label>
+      <input id="confirm" type="text" autocomplete="off" autocapitalize="characters">
+      <button id="reset" class="btn danger" type="button" disabled>Delete all submissions</button>
+    </section>
+  </div>
+</main>
+<script src="js/vendor/supabase.js"></script>
+<script type="module">
+import { palette } from "./js/mosaic.js";
+import { publicUrl, adminStatus, adminSetRevealed, adminSetHidden, adminReset } from "./js/db.js";
+const $ = (id) => document.getElementById(id);
+const pal = palette(), byN = Object.fromEntries(pal.map(p => [p.n, p]));
+let pass = sessionStorage.getItem("nati40-admin") || "", state = null;
+
+async function load() {
+  state = await adminStatus(pass);
+  render();
+}
+async function unlock() {
+  pass = $("pass").value || pass; $("loginMsg").textContent = ""; $("go").disabled = true;
+  try { await load(); sessionStorage.setItem("nati40-admin", pass); $("login").classList.add("hide"); $("panel").classList.remove("hide"); }
+  catch (e) { $("loginMsg").textContent = /wrong password/.test(e.message) ? "That password didn't work." : "Couldn't reach the database. Check your connection."; $("loginMsg").classList.add("err"); sessionStorage.removeItem("nati40-admin"); }
+  finally { $("go").disabled = false; }
+}
+$("go").onclick = unlock;
+$("pass").addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+if (pass) unlock();
+
+function render() {
+  const on = state.revealed;
+  $("dot").classList.toggle("on", on);
+  $("stateText").textContent = on ? "Revealed" : "Hidden";
+  $("stateHelp").textContent = on ? "Everyone with the link can see the mosaic." : "Guests can upload but can't see the mosaic.";
+  $("toggle").textContent = on ? "Hide it again" : "Reveal the mosaic";
+  $("toggle").className = on ? "btn ghost" : "btn";
+  const shown = state.photos.filter(p => !p.hidden), counts = {};
+  shown.forEach(p => counts[p.num] = (counts[p.num] || 0) + 1);
+  $("sPhotos").textContent = shown.length;
+  $("sPeople").textContent = new Set(shown.map(p => p.name.trim().toLowerCase())).size;
+  $("sCovered").textContent = `${Object.keys(counts).length}/${pal.length}`;
+  $("grid").innerHTML = pal.map(p => `<div class="sw ${counts[p.n] ? "" : "missing"}" style="background:${p.color};color:${p.kind === "yellow" ? "#1b1608" : "#f6efe0"}" title="#${p.n}: ${counts[p.n] || 0} photos">${p.n}${counts[p.n] > 1 ? `<span class="c">${counts[p.n]}</span>` : ""}</div>`).join("");
+  $("empty").classList.toggle("hide", state.photos.length > 0);
+  $("list").innerHTML = [...state.photos].reverse().map(p => `
+    <li class="${p.hidden ? "hidden" : ""}" style="--swc:${byN[p.num]?.color || "#555"}">
+      <a href="${publicUrl(p.full_path)}" target="_blank" rel="noopener"><img src="${publicUrl(p.crop_path)}" alt="Crop for swatch ${p.num}" loading="lazy"></a>
+      <div class="who"><b>${esc(p.name)}</b><small>#${p.num} · ${new Date(p.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}${p.hidden ? " · hidden" : ""}</small></div>
+      <button type="button" data-id="${p.id}" data-hide="${!p.hidden}">${p.hidden ? "Show" : "Hide"}</button>
+    </li>`).join("");
+  $("list").querySelectorAll("button").forEach(b => b.onclick = () => act(() => adminSetHidden(pass, b.dataset.id, b.dataset.hide === "true")));
+}
+const esc = (s) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function act(fn, done) {
+  $("msg").textContent = ""; $("msg").classList.remove("err");
+  try { await fn(); await load(); if (done) $("msg").textContent = done; }
+  catch (e) { console.error(e); $("msg").textContent = "That didn't work. Try again."; $("msg").classList.add("err"); }
+}
+$("toggle").onclick = () => {
+  const reveal = !state.revealed;
+  if (reveal && !confirm("Reveal the mosaic to everyone with the link?")) return;
+  act(() => adminSetRevealed(pass, reveal), reveal ? "The mosaic is live!" : "The mosaic is hidden again.");
+};
+$("refresh").onclick = () => act(async () => {}, "Up to date.");
+$("confirm").addEventListener("input", e => { $("reset").disabled = e.target.value.trim().toUpperCase() !== "RESET"; });
+$("reset").onclick = () => act(async () => { const n = await adminReset(pass); $("confirm").value = ""; $("reset").disabled = true; $("msg").dataset.n = n; },
+  "All submissions deleted and the mosaic is hidden.");
+</script>
+</body>
+</html>

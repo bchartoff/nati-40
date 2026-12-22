@@ -28,3 +28,14 @@ export async function submitPhoto({ num, person, name, fullBlob, cropBlob, cropB
   const { error } = await sb.from("photos").insert({ num, person: person || null, name, full_path, crop_path, crop_box: cropBox });
   if (error) throw error;
 }
+
+// ---- admin (password checked inside the database)
+async function rpc(fn, args) {
+  const { data, error } = await client().rpc(fn, args);
+  if (error) throw error;
+  return data;
+}
+export const adminStatus = (pass) => rpc("admin_status", { pass });
+export const adminSetRevealed = (pass, value) => rpc("admin_set_revealed", { pass, value });
+export const adminSetHidden = (pass, photo_id, value) => rpc("admin_set_hidden", { pass, photo_id, value });
+export const adminReset = (pass) => rpc("admin_reset", { pass });
