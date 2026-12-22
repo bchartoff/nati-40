@@ -27,7 +27,11 @@ const GLYPH_NUDGE_X = { "!": -1 }; // nudge a character right (+) or left (-) th
 // and one flat swatch for each of the 7 wiphala colors.
 // OUTLINE: a black edge around the letters (true) or none (false). Without it the 40th swatch becomes one more gold.
 export const OUTLINE = false;
-export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 33 - N_OUTLINE;
+// LETTER_COLOR: one flat color for every letter square (picked for the most contrast against all the
+// flag colors), or null for a gradient of golds.
+export const LETTER_COLOR = "#9a851c";
+export const N_LETTER = LETTER_COLOR ? 1 : 0;
+export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 33 - N_OUTLINE - N_LETTER;
 // Letters use the deeper golds (from this number up), so they stay readable on the flag's
 // yellow and white squares without an outline. The paler golds show only in the page background.
 export const LETTER_GOLD_FROM = OUTLINE ? 1 : 21;
@@ -41,21 +45,22 @@ export const WIPHALA = [ // COPY: each name shows on the upload page as "Find th
   { name: "green",  color: "#078731" },
 ];
 
-// Each swatch: n, kind ("gold" | "outline" | "flag"), color, label (what to look for), ink (text color on it)
+// Each swatch: n, kind ("gold" | "letter" | "outline" | "flag"), color, label (what to look for), ink (text color on it)
 export function palette() {
   const out = [];
   for (let i = 0; i < N_GOLD; i++) {
     const t = i / (N_GOLD - 1);
     out.push({ n: i + 1, kind: "gold", label: "yellow", /* COPY: "Find this yellow" */ color: hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
   }
-  if (N_OUTLINE) out.push({ n: N_GOLD + 1, kind: "outline", label: "black", /* COPY: "Find this black" */ color: "#16130f" });
+  if (N_LETTER) out.push({ n: N_GOLD + 1, kind: "letter", label: "yellow", /* COPY: "Find this yellow" */ color: LETTER_COLOR });
+  if (N_OUTLINE) out.push({ n: N_GOLD + N_LETTER + 1, kind: "outline", label: "black", /* COPY: "Find this black" */ color: "#16130f" });
   WIPHALA.filter(w => w.color).forEach((w, i) =>
-    out.push({ n: N_GOLD + N_OUTLINE + i + 1, kind: "flag", label: w.name, color: w.color }));
+    out.push({ n: N_GOLD + N_LETTER + N_OUTLINE + i + 1, kind: "flag", label: w.name, color: w.color }));
   out.forEach(p => { p.ink = lum(p.color) > 0.45 ? "#1b1608" : "#f6efe0"; });
   return out;
 }
 // Swatch number for the wiphala color at index wi (not the yellow block).
-const flagNum = (wi) => N_GOLD + N_OUTLINE + WIPHALA.slice(0, wi).filter(w => w.color).length + 1;
+const flagNum = (wi) => N_GOLD + N_LETTER + N_OUTLINE + WIPHALA.slice(0, wi).filter(w => w.color).length + 1;
 
 // Gold for a background tile at height t (0 = top, light .. 1 = bottom, deep), jittered a little.
 export function goldAt(t, c, r) {
@@ -122,7 +127,7 @@ export function buildGrid() {
       const rr = r + dy, cc = c + dx;
       if (rr >= 0 && rr < rows && cc >= 0 && cc < cols && lit[rr * cols + cc]) { near = true; break; }
     }
-    if (near && N_OUTLINE) { cells[i] = N_GOLD + 1; continue; }
+    if (near && N_OUTLINE) { cells[i] = N_GOLD + N_LETTER + 1; continue; }
     const bx = Math.floor(c / B), by = Math.floor(r / B), wi = (((bx - by) % 7) + 7) % 7;
     if (WIPHALA[wi].color) cells[i] = flagNum(wi);
     else gold.push([i, (r / rows) * 0.8 + z * 0.2]);
@@ -131,7 +136,8 @@ export function buildGrid() {
     list.sort((a, b) => a[1] - b[1]);
     list.forEach(([i], j) => { cells[i] = base + Math.floor(j * k / list.length); });
   };
-  bin(fg, LETTER_GOLD_FROM, N_GOLD - LETTER_GOLD_FROM + 1);
+  if (N_LETTER) fg.forEach(([i]) => { cells[i] = N_GOLD + 1; });
+  else bin(fg, LETTER_GOLD_FROM, N_GOLD - LETTER_GOLD_FROM + 1);
   bin(gold, 1, OUTLINE ? N_GOLD : LETTER_GOLD_FROM - 1);
   return { cols, rows, cells };
 }
