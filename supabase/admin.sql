@@ -9,6 +9,7 @@ create table if not exists private.admin (
   id int primary key default 1 check (id = 1),
   pass_hash text not null
 );
+alter table private.admin enable row level security;  -- extra lock; only the functions below read it
 
 create or replace function private.is_admin(pass text) returns boolean
 language sql security definer set search_path = '' as $$
