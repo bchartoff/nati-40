@@ -10,6 +10,7 @@ photograph it, and crop to the matching spot. The crops tile together into "HAPP
 - `js/config.js`: Supabase project, tint strength, and who gets which swatch
 - `supabase/setup.sql`: one-time database setup
 - `supabase/admin.sql`: admin functions and password (set your password on the last line)
+- `supabase/message.sql`: adds the optional message to existing databases (run once; new setups already have it)
 
 Reveal day: open admin.html and tap Reveal (or in Supabase, set `settings.revealed` to true).
 Run locally: `python3 -m http.server`, then open http://localhost:8000.

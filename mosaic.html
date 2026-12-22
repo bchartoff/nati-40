@@ -42,6 +42,8 @@
   #crop { width: 64px; height: 64px; border-radius: 10px; flex: none; background: center / cover; box-shadow: 0 0 0 3px var(--sw, #fff); }
   .meta h2 { margin: 0; font: 700 22px/1.15 Fraunces, Georgia, serif; }
   .meta p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  #note { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #211d15; font: 16px/1.45 Inter, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #note[hidden] { display: none; }
   .chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
   .nav { display: flex; gap: 10px; margin-top: 16px; }
   .nav button { flex: 1; min-height: 48px; border-radius: 12px; border: 0; background: #262219; color: var(--ink); font: 600 15px Inter, sans-serif; }
@@ -73,6 +75,7 @@
   <div class="grab"></div>
   <div id="photo"><div class="ring" id="ring"></div></div>
   <div class="meta"><div id="crop"></div><div><h2 id="who">—</h2><p id="what"></p></div></div>
+  <p id="note" hidden></p>
   <div class="nav"><button id="prev">← Prev</button><button id="close" class="primary">Close</button><button id="next">Next →</button></div>
 </section>
 <script src="js/vendor/supabase.js"></script>
@@ -84,6 +87,7 @@ const pal = palette(), byN = Object.fromEntries(pal.map(p => [p.n, p]));
 document.documentElement.style.setProperty("--ar", `${cols} / ${rows}`);
 
 // ---- data: real photos after the reveal; ?demo shows placeholder photos
+const NOTES = ["Happy birthday! Remember the road trip where we got lost for six hours? Best day.", "", "40 looks amazing on you.", "", "Spotted this at the farmers market and thought of you instantly.", "Love you, Nati!"];
 const NAMES = ["Sue","Ben","Hailey","Natalie","Jim","Janet","Paul","Caleb","Jonah","Ollie","Maya","Dev","Priya","Sam","Leo","Ana","Rosa","Tom","Iris","Kai"];
 function fakePhoto(hex, seed, w, h, k = 1) { // k: how busy the texture is (0 = flat swatch)
   const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
@@ -96,7 +100,7 @@ function demoPhotos(count) {
   const keep = new Set(pal.map(p => p.n).sort((a, b) => ((a * 37) % 41) - ((b * 37) % 41)).slice(0, count || pal.length));
   return pal.filter(p => keep.has(p.n)).flatMap((p, i) => Array.from({ length: i % 5 === 0 ? 2 : 1 }, (_, j) => {
     const crop = fakePhoto(p.color, p.n * 11 + j, 160, 160, 0.2);
-    return { n: p.n, name: NAMES[(i + j * 7) % NAMES.length], crop, cropUrl: crop.toDataURL(), fullUrl: fakePhoto(p.color, i * 3 + j, 800, 600).toDataURL("image/jpeg", .8), cropBox: [0.35, 0.3, 0.3, 0.4] };
+    return { n: p.n, name: NAMES[(i + j * 7) % NAMES.length], message: NOTES[(i + j) % NOTES.length], crop, cropUrl: crop.toDataURL(), fullUrl: fakePhoto(p.color, i * 3 + j, 800, 600).toDataURL("image/jpeg", .8), cropBox: [0.35, 0.3, 0.3, 0.4] };
   }));
 }
 let photosByNum = {}, photos = [], cellPhoto = new Array(cells.length);
@@ -113,7 +117,7 @@ async function loadReal() {
   setPhotos(rows.map(r => {
     const crop = new Image(); crop.crossOrigin = "anonymous"; crop.decoding = "async";
     crop.onload = () => { draw(); drawBg(); }; crop.src = publicUrl(r.crop_path);
-    return { n: r.num, name: r.name, crop, cropUrl: publicUrl(r.crop_path), fullUrl: publicUrl(r.full_path), cropBox: r.crop_box || [0, 0, 0, 0] };
+    return { n: r.num, name: r.name, message: r.message || "", crop, cropUrl: publicUrl(r.crop_path), fullUrl: publicUrl(r.full_path), cropBox: r.crop_box || [0, 0, 0, 0] };
   }));
   return "ok";
 }
@@ -214,6 +218,7 @@ function open(ph) {
   Object.assign(ring.style, { left: bx * 100 + "%", top: by * 100 + "%", width: bw * 100 + "%", height: bh * 100 + "%" });
   const crop = document.getElementById("crop"); crop.style.backgroundImage = `url("${ph.cropUrl}")`; crop.style.setProperty("--sw", sw.color);
   document.getElementById("who").textContent = ph.name;
+  const note = document.getElementById("note"); note.textContent = ph.message || ""; note.hidden = !ph.message;
   document.getElementById("what").innerHTML = `<span class="chip" style="background:${sw.color}"></span>Swatch #${ph.n}`;
   document.body.classList.add("open"); document.getElementById("close").focus();
 }

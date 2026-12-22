@@ -25,6 +25,7 @@ create table public.photos (
   num int not null check (num between 1 and 40),   -- swatch number
   person text,                                      -- personal link code, e.g. 'sue'
   name text not null check (char_length(name) between 1 and 60),
+  message text check (message is null or char_length(message) <= 500),  -- optional note for Nati
   full_path text not null,                          -- storage path of the big photo
   crop_path text not null,                          -- storage path of the zoomed square
   crop_box jsonb,                                   -- where the crop sits in the big photo

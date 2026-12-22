@@ -42,6 +42,8 @@
   .meter .bar div { height: 100%; width: 0; border-radius: 4px; background: var(--gold); transition: width .15s; }
   .meter b { font-weight: 600; }
   label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
+  textarea { width: 100%; min-height: 96px; margin-top: 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #0f0d09; color: var(--ink); font: 17px/1.4 Inter, sans-serif; resize: vertical; }
+  .count { display: block; text-align: right; color: var(--muted); font-size: 12px; margin-top: 4px; }
   input[type=text] { width: 100%; min-height: 50px; margin-top: 6px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #0f0d09; color: var(--ink); font: 17px Inter, sans-serif; }
   .done { text-align: center; padding: 26px 16px; }
   .done .big { font: 800 34px/1.1 Fraunces, Georgia, serif; color: var(--gold); margin-bottom: 6px; }
@@ -82,6 +84,9 @@
     <div id="helpMsg" class="helpmsg" role="status" aria-live="polite"></div>
     <label for="name">Your name</label>
     <input id="name" type="text" autocomplete="given-name" maxlength="60" placeholder="So Nati knows who found it">
+    <label for="msg">A message for Nati <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+    <textarea id="msg" maxlength="500" placeholder="A memory, a wish, an inside joke…"></textarea>
+    <small id="msgCount" class="count">0 / 500</small>
     <button id="submit" class="btn" type="button">Send it in</button>
     <label class="btn ghost" for="file">Use a different photo</label>
     <div id="err" class="err" role="alert"></div>
@@ -118,6 +123,7 @@ if (!nums.length) {
 }
 if (person) { $("hello").textContent = `Hi ${person.name}! Your mission`; $("name").value = person.name; }
 else $("name").value = localStorage.getItem("nati40-name") || "";
+$("msg").addEventListener("input", () => { $("msgCount").textContent = `${$("msg").value.length} / 500`; });
 
 const doneKey = (n) => `nati40-done-${n}`;
 let cur = nums[0];
@@ -262,7 +268,7 @@ $("submit").onclick = async () => {
     full.getContext("2d").drawImage(img, 0, 0, full.width, full.height);
     const r = cropRect(), crop = document.createElement("canvas"); crop.width = crop.height = 480;
     crop.getContext("2d").drawImage(img, r.x, r.y, r.size, r.size, 0, 0, 480, 480);
-    await submitPhoto({ num: cur, person: code, name, fullBlob: await toBlob(full, 0.85), cropBlob: await toBlob(crop, 0.9),
+    await submitPhoto({ num: cur, person: code, name, message: $("msg").value.trim(), fullBlob: await toBlob(full, 0.85), cropBlob: await toBlob(crop, 0.9),
       cropBox: [r.x / img.width, r.y / img.height, r.size / img.width, r.size / img.height].map(v => +v.toFixed(4)) });
     localStorage.setItem(doneKey(cur), "1"); localStorage.setItem("nati40-name", name);
     renderTabs(); $("swStatus").textContent = "Done, thank you!"; show("stepDone");

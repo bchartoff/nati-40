@@ -41,6 +41,7 @@
   li .who { flex: 1; min-width: 0; }
   li .who b { display: block; }
   li .who small { color: var(--muted); }
+  li .who q { display: block; margin-top: 4px; color: var(--ink); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; quotes: "“" "”"; }
   li.hidden .who, li.hidden img { opacity: .4; }
   li button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 500 14px Inter, sans-serif; }
   .msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
@@ -137,7 +138,7 @@ function render() {
   $("list").innerHTML = [...state.photos].reverse().map(p => `
     <li class="${p.hidden ? "hidden" : ""}" style="--swc:${byN[p.num]?.color || "#555"}">
       <a href="${publicUrl(p.full_path)}" target="_blank" rel="noopener"><img src="${publicUrl(p.crop_path)}" alt="Crop for swatch ${p.num}" loading="lazy"></a>
-      <div class="who"><b>${esc(p.name)}</b><small>#${p.num} · ${new Date(p.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}${p.hidden ? " · hidden" : ""}</small></div>
+      <div class="who"><b>${esc(p.name)}</b><small>#${p.num} · ${new Date(p.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}${p.hidden ? " · hidden" : ""}</small>${p.message ? `<q>${esc(p.message)}</q>` : ""}</div>
       <button type="button" data-id="${p.id}" data-hide="${!p.hidden}">${p.hidden ? "Show" : "Hide"}</button>
     </li>`).join("");
   $("list").querySelectorAll("button").forEach(b => b.onclick = () => act(() => adminSetHidden(pass, b.dataset.id, b.dataset.hide === "true")));

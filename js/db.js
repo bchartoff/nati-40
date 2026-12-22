@@ -13,19 +13,19 @@ export async function isRevealed() {
 
 // Returns visible photos (empty before the reveal, by design of the database rules).
 export async function listPhotos() {
-  const { data, error } = await client().from("photos").select("num,name,full_path,crop_path,crop_box,created_at").order("created_at");
+  const { data, error } = await client().from("photos").select("num,name,message,full_path,crop_path,crop_box,created_at").order("created_at");
   if (error) throw error;
   return data || [];
 }
 
-export async function submitPhoto({ num, person, name, fullBlob, cropBlob, cropBox }) {
+export async function submitPhoto({ num, person, name, message, fullBlob, cropBlob, cropBox }) {
   const id = crypto.randomUUID(), sb = client();
   const full_path = `${id}/full.jpg`, crop_path = `${id}/crop.jpg`;
   for (const [path, blob] of [[full_path, fullBlob], [crop_path, cropBlob]]) {
     const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
     if (error) throw error;
   }
-  const { error } = await sb.from("photos").insert({ num, person: person || null, name, full_path, crop_path, crop_box: cropBox });
+  const { error } = await sb.from("photos").insert({ num, person: person || null, name, message: message || null, full_path, crop_path, crop_box: cropBox });
   if (error) throw error;
 }
 

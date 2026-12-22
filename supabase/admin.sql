@@ -24,7 +24,7 @@ begin
   return json_build_object(
     'revealed', (select revealed from public.settings where id = 1),
     'photos', (select coalesce(json_agg(json_build_object(
-        'id', id, 'num', num, 'name', name, 'person', person, 'crop_path', crop_path,
+        'id', id, 'num', num, 'name', name, 'person', person, 'message', message, 'crop_path', crop_path,
         'full_path', full_path, 'hidden', hidden, 'created_at', created_at) order by created_at), '[]'::json)
       from public.photos));
 end $$;
