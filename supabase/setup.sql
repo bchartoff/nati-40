@@ -46,3 +46,12 @@ create policy "photos visible after reveal"
 grant usage on schema public to anon;
 grant select on public.settings to anon;
 grant select, insert on public.photos to anon;
+
+-- Photo counts per color for the home page (numbers only, never photos)
+create or replace function public.photo_counts()
+returns table (num int, photos int)
+language sql stable security definer set search_path = '' as $$
+  select p.num, count(*)::int from public.photos p where not p.hidden group by p.num;
+$$;
+
+grant execute on function public.photo_counts() to anon;

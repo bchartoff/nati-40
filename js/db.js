@@ -29,6 +29,13 @@ export async function submitPhoto({ num, person, name, message, fullBlob, cropBl
   if (error) throw error;
 }
 
+// How many photos each color has: { 12: 3, 35: 1, ... }. Counts only, so it works before the reveal.
+export async function photoCounts() {
+  const { data, error } = await client().rpc("photo_counts");
+  if (error) throw error;
+  return Object.fromEntries((data || []).map(r => [r.num, r.photos]));
+}
+
 // ---- admin (password checked inside the database)
 async function rpc(fn, args) {
   const { data, error } = await client().rpc(fn, args);
