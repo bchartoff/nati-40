@@ -4,7 +4,7 @@ export const SUPABASE_KEY = "sb_publishable_kk4wA9YIh5u96_MwYZvd6Q_kVjT_rgx";
 export const BUCKET = "photos";
 
 // How strongly each photo is tinted toward its swatch color in the mosaic (0 = none, 1 = solid color).
-export const TINT = 0.35;
+export const TINT = 0;
 
 // Who hunts which swatch. Each person's link is  …/?p=<code>
 // One person can have several numbers, and several people can share one.
