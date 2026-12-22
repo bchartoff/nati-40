@@ -45,6 +45,8 @@
   input[type=text] { width: 100%; min-height: 50px; margin-top: 6px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #0f0d09; color: var(--ink); font: 17px Inter, sans-serif; }
   .done { text-align: center; padding: 26px 16px; }
   .done .big { font: 800 34px/1.1 Fraunces, Georgia, serif; color: var(--gold); margin-bottom: 6px; }
+  .helpmsg { min-height: 0; margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; }
+  .helpmsg:empty { display: none; }
   .err { color: #ff9b8a; margin-top: 10px; font-size: 14px; }
   .hide { display: none !important; }
   small.note { display: block; text-align: center; color: var(--muted); margin-top: 18px; font-size: 12px; }
@@ -76,6 +78,8 @@
       <div class="pair" aria-hidden="true"><i id="mTarget"></i><i id="mYours"></i></div>
       <div class="meter"><b id="mLabel">Checking…</b><div class="bar"><div id="mBar"></div></div></div>
     </div>
+    <button id="help" class="btn ghost" type="button">Find the best spot for me</button>
+    <div id="helpMsg" class="helpmsg" role="status" aria-live="polite"></div>
     <label for="name">Your name</label>
     <input id="name" type="text" autocomplete="given-name" maxlength="60" placeholder="So Nati knows who found it">
     <button id="submit" class="btn" type="button">Send it in</button>
@@ -139,7 +143,7 @@ const cv = $("cropCv"), ctx = cv.getContext("2d");
 let img = null, S = 0, view = { s: 1, x: 0, y: 0 }, win = { x: 0, y: 0, size: 0 };
 $("file").addEventListener("change", async (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  $("err").textContent = "";
+  $("err").textContent = ""; $("helpMsg").textContent = ""; scanCache = null;
   try { img = await createImageBitmap(f, { imageOrientation: "from-image" }); }
   catch { $("err").textContent = "Couldn't open that photo. Try a JPG or PNG."; show("stepCrop"); return; }
   show("stepCrop"); layout();
@@ -201,6 +205,50 @@ wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", u
 wrap.addEventListener("wheel", e => { if (!img) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.002)); draw(); }, { passive: false });
 function zoomAt(px, py, k) { const s2 = view.s * k; view.x = px - (px - view.x) * (s2 / view.s); view.y = py - (py - view.y) * (s2 / view.s); view.s = s2; }
 addEventListener("resize", () => { if (img && !$("stepCrop").classList.contains("hide")) { const r = cropRect(); layout(); view.s = win.size / r.size; view.x = win.x - r.x * view.s; view.y = win.y - r.y * view.s; draw(); } });
+
+
+// ---------- "find the best spot": scan the photo for the square closest to the swatch color
+let scanCache = null;
+function buildScan() { // small Lab copy of the photo plus running sums for fast square averages
+  const k = 200 / Math.max(img.width, img.height), w = Math.max(8, Math.round(img.width * k)), h = Math.max(8, Math.round(img.height * k));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, W = w + 1;
+  const sums = [0, 1, 2].map(() => new Float64Array(W * (h + 1)));
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const i = (yy * w + xx) * 4, L = lab([d[i], d[i + 1], d[i + 2]]);
+    for (let ch = 0; ch < 3; ch++) { const S = sums[ch]; S[(yy + 1) * W + xx + 1] = L[ch] + S[yy * W + xx + 1] + S[(yy + 1) * W + xx] - S[yy * W + xx]; }
+  }
+  return { w, h, W, sums, k: w / img.width };
+}
+function bestSpot() {
+  const sc = scanCache ||= buildScan(), target = lab(hexRgb(pal[cur].color)), m = Math.min(sc.w, sc.h);
+  let best = null;
+  for (const frac of [0.08, 0.12, 0.18, 0.26, 0.36]) {
+    const s = Math.max(3, Math.round(m * frac)), step = Math.max(1, Math.round(s / 4)), area = s * s;
+    for (let y = 0; y + s <= sc.h; y += step) for (let x = 0; x + s <= sc.w; x += step) {
+      const mean = sc.sums.map(S => (S[(y + s) * sc.W + x + s] - S[y * sc.W + x + s] - S[(y + s) * sc.W + x] + S[y * sc.W + x]) / area);
+      const dE = Math.hypot(mean[0] - target[0], mean[1] - target[1], mean[2] - target[2]);
+      const score = dE + (0.36 - frac) * 6; // nudge toward bigger squares when matches are close
+      if (!best || score < best.score) best = { score, dE, x, y, s };
+    }
+  }
+  return { dE: best.dE, x: best.x / sc.k, y: best.y / sc.k, size: best.s / sc.k };
+}
+$("help").onclick = () => {
+  if (!img) return;
+  const b = bestSpot();
+  const from = { ...view }, s2 = win.size / b.size, to = { s: s2, x: win.x - b.x * s2, y: win.y - b.y * s2 };
+  const msg = b.dE < 10 ? "Found a great spot!" : b.dE < 20 ? "Found a close spot." : b.dE < 32 ? "This is the closest spot. Moving it by hand might do better." : "Nothing in this photo is very close. Try another photo.";
+  $("helpMsg").textContent = msg;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { Object.assign(view, to); draw(); return; }
+  const t0 = performance.now();
+  (function step(t) {
+    const u = Math.min(1, (t - t0) / 450), e = 1 - (1 - u) ** 3;
+    view.s = from.s * Math.pow(to.s / from.s, e); view.x = from.x + (to.x - from.x) * e; view.y = from.y + (to.y - from.y) * e;
+    draw(); if (u < 1) requestAnimationFrame(step);
+  })(t0);
+};
 
 // ---------- submit
 function toBlob(canvas, q) { return new Promise(res => canvas.toBlob(res, "image/jpeg", q)); }
