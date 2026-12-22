@@ -86,7 +86,7 @@
 <script src="js/vendor/supabase.js"></script>
 <script type="module">
 import { palette } from "./js/mosaic.js";
-import { photoCounts } from "./js/db.js";
+import { photoCounts, syncLocalMarks } from "./js/db.js";
 
 const pal = palette(), $ = (id) => document.getElementById(id);
 let counts = null, sort = "num";
@@ -110,6 +110,7 @@ function render() {
 }
 
 async function refresh() {
+  await syncLocalMarks(); // admin reset clears this phone's ✓ marks
   try { counts = await photoCounts(); $("err").textContent = ""; }
   catch (e) { console.error(e); if (!counts) $("err").textContent = "Couldn't load the photo counts, but you can still pick a color."; } // COPY
   render();

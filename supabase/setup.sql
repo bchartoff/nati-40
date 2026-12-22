@@ -12,7 +12,8 @@ create policy "anyone can upload photos"
 -- 2. Reveal switch: flip revealed to true on the big day
 create table public.settings (
   id int primary key default 1 check (id = 1),
-  revealed boolean not null default false
+  revealed boolean not null default false,
+  reset_at timestamptz not null default now()  -- bumped by admin reset; phones clear their ✓ marks when it changes
 );
 insert into public.settings default values;
 alter table public.settings enable row level security;

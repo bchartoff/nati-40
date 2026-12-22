@@ -51,7 +51,7 @@ begin
   if not private.is_admin(pass) then raise exception 'wrong password'; end if;
   delete from public.photos where true;
   get diagnostics n = row_count;
-  update public.settings set revealed = false where id = 1;
+  update public.settings set revealed = false, reset_at = now() where id = 1; -- phones see the new stamp and forget their ✓ marks
   return n;
 end $$;
 

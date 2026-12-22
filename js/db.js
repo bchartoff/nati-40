@@ -29,6 +29,22 @@ export async function submitPhoto({ num, person, name, message, fullBlob, cropBl
   if (error) throw error;
 }
 
+// Each phone remembers which colors it sent (localStorage "nati40-done-N"). The admin reset
+// stamps settings.reset_at; when a phone sees a new stamp it forgets those marks.
+// Returns true if marks were cleared. Quietly does nothing if the column isn't there yet.
+export async function syncLocalMarks() {
+  try {
+    const { data, error } = await client().from("settings").select("reset_at").eq("id", 1).maybeSingle();
+    if (error || !data?.reset_at) return false;
+    const stamp = String(data.reset_at), seen = localStorage.getItem("nati40-reset");
+    if (seen === stamp) return false;
+    localStorage.setItem("nati40-reset", stamp);
+    if (seen === null) return false; // first visit: nothing of ours to clear
+    Object.keys(localStorage).filter(k => k.startsWith("nati40-done-")).forEach(k => localStorage.removeItem(k));
+    return true;
+  } catch { return false; }
+}
+
 // How many photos each color has: { 12: 3, 35: 1, ... }. Counts only, so it works before the reveal.
 export async function photoCounts() {
   const { data, error } = await client().rpc("photo_counts");

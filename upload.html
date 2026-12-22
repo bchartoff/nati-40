@@ -106,7 +106,7 @@
 <script src="js/vendor/supabase.js"></script>
 <script type="module">
 import { palette } from "./js/mosaic.js";
-import { submitPhoto } from "./js/db.js";
+import { submitPhoto, syncLocalMarks } from "./js/db.js";
 
 const pal = Object.fromEntries(palette().map(p => [p.n, p]));
 const qs = new URLSearchParams(location.search);
@@ -128,6 +128,7 @@ function select(n) {
 }
 function show(step) { ["stepFind", "stepCrop", "stepDone"].forEach(s => $(s).classList.toggle("hide", s !== step)); }
 select(cur);
+syncLocalMarks().then(cleared => { if (cleared && !$("stepFind").classList.contains("hide")) select(cur); });
 
 // ---------- crop: pan / pinch the photo under a fixed square
 const cv = $("cropCv"), ctx = cv.getContext("2d");
