@@ -19,6 +19,7 @@ export const LINES = ["HAPPY", "40TH", "NATI!"]; // COPY: the big mosaic message
 export const SCALE = 2;      // cells per font pixel
 const MIN_MARGIN = 4;        // at least this many cells around the text
 const GLYPH_GAP = 1, LINE_GAP = 4; // in font pixels
+const EXTRA_GAP = 1;               // extra cells of space between letters, on top of GLYPH_GAP
 const LINE_SHIFT = [2, 3, 1];      // nudge each line down this many cells (HAPPY, 40TH, NATI!)
 const LINE_SHIFT_X = [0, 0, 1];    // nudge each line right this many cells
 const GLYPH_NUDGE_X = { "!": -1 }; // nudge a character right (+) or left (-) this many cells
@@ -93,24 +94,25 @@ function noise(x, y) { // deterministic 0..1
 export function buildGrid() {
   const gw = (ch) => FONT[ch][0].length;
   const lineW = (s) => [...s].reduce((w, ch) => w + gw(ch), 0) + (s.length - 1) * GLYPH_GAP;
-  const textW = Math.max(...LINES.map(lineW));
+  const lineWc = (s) => lineW(s) * SCALE + (s.length - 1) * EXTRA_GAP;   // line width in cells
+  const textW = Math.max(...LINES.map(lineW)), textWc = Math.max(...LINES.map(lineWc));
   const textH = LINES.length * 7 + (LINES.length - 1) * LINE_GAP;
   // Square picture whose side is a multiple of 7, so the 7x7 wiphala gets 49 identical square blocks.
-  const need = Math.max(textW, textH) * SCALE + MIN_MARGIN * 2;
+  const need = Math.max(textWc, textH * SCALE) + MIN_MARGIN * 2;
   const B = Math.ceil(need / 7), cols = B * 7, rows = B * 7;
-  const MARGIN = Math.floor((cols - textW * SCALE) / 2), MARGIN_Y = Math.floor((rows - textH * SCALE) / 2);
+  const MARGIN = Math.floor((cols - textWc) / 2), MARGIN_Y = Math.floor((rows - textH * SCALE) / 2);
   const lit = new Uint8Array(cols * rows), tline = new Float32Array(cols * rows), glyph = new Int8Array(cols * rows).fill(-1);
   let gi = -1;
 
   LINES.forEach((line, li) => {
-    const x0 = Math.floor((textW - lineW(line)) / 2), y0 = li * (7 + LINE_GAP);
+    const x0c = Math.floor((textWc - lineWc(line)) / 2), y0 = li * (7 + LINE_GAP);
     [...line].forEach((ch, ci) => {
       gi++;
-      const g = FONT[ch], gx = x0 + [...line].slice(0, ci).reduce((w, c2) => w + gw(c2) + GLYPH_GAP, 0);
+      const g = FONT[ch], gx = [...line].slice(0, ci).reduce((w, c2) => w + gw(c2) + GLYPH_GAP, 0), gxc = x0c + ci * EXTRA_GAP;
       for (let fy = 0; fy < 7; fy++) for (let fx = 0; fx < gw(ch); fx++) {
         if (g[fy][fx] !== "#") continue;
         for (let sy = 0; sy < SCALE; sy++) for (let sx = 0; sx < SCALE; sx++) {
-          const c = MARGIN + (LINE_SHIFT_X[li] || 0) + (GLYPH_NUDGE_X[ch] || 0) + (gx + fx) * SCALE + sx, r = MARGIN_Y + (LINE_SHIFT[li] || 0) + (y0 + fy) * SCALE + sy;
+          const c = MARGIN + (LINE_SHIFT_X[li] || 0) + (GLYPH_NUDGE_X[ch] || 0) + gxc + (gx + fx) * SCALE + sx, r = MARGIN_Y + (LINE_SHIFT[li] || 0) + (y0 + fy) * SCALE + sy;
           lit[r * cols + c] = 1; glyph[r * cols + c] = gi;
           tline[r * cols + c] = (fy * SCALE + sy) / (7 * SCALE - 1);
         }
