@@ -48,12 +48,21 @@ export const WIPHALA = [ // COPY: each name shows on the upload page as "Find th
   { name: "green",  color: "#078731" },
 ];
 
+// The 32 golds, pale at the top to deep at the bottom: cream, butter, canary, sunflower, amber,
+// marigold, then a short run of bronze. Used when there are 32 golds (gradient letters + outline).
+export const GOLDS = [
+  "#fffbe3", "#fff9d2", "#fff7c1", "#fff4af", "#fff29d", "#fff28a", "#fff174", "#fff05b",
+  "#ffed42", "#ffe730", "#ffe110", "#ffdc00", "#ffd600", "#ffd100", "#ffcb00", "#ffc600",
+  "#ffc000", "#ffbb00", "#ffb500", "#ffaf00", "#fdaa02", "#f9a405", "#f59f08", "#f09909",
+  "#e79206", "#dd8b04", "#d48401", "#c97c00", "#bb7200", "#ad6800", "#9c5e00", "#8a5300",
+];
+
 // Each swatch: n, kind ("gold" | "letter" | "outline" | "flag"), color, label (what to look for), ink (text color on it)
 export function palette() {
   const out = [];
   for (let i = 0; i < N_GOLD; i++) {
     const t = i / (N_GOLD - 1);
-    out.push({ n: i + 1, kind: "gold", label: "yellow", /* COPY: "Find this yellow" */ color: hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
+    out.push({ n: i + 1, kind: "gold", label: "yellow", /* COPY: "Find this yellow" */ color: GOLDS.length === N_GOLD ? GOLDS[i] : hsl(56 - 16 * t, 95 - 10 * t, 86 - 42 * t) });
   }
   LETTER_SET.forEach((color, i) => out.push({ n: N_GOLD + 1 + i, kind: "letter", label: "yellow", /* COPY: "Find this yellow" */ color }));
   if (N_OUTLINE) out.push({ n: N_GOLD + N_LETTER + 1, kind: "outline", label: "black", /* COPY: "Find this black" */ color: "#16130f" });
