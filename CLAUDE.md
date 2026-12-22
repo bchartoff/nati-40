@@ -33,8 +33,10 @@ over a wiphala flag, with a gold tiled page background. The mosaic stays hidden 
   the palette or grid moves them to the wrong place. If a redesign is needed, reset via admin first.
 - **The surprise is enforced by the database**, not the page: photos are only selectable when
   `settings.revealed` is true. Keep it that way; counts come from `photo_counts()`, numbers only.
-- **All visible text is marked `COPY`** (`<!-- COPY -->` in markup, `// COPY` in scripts). The owner
-  hand-edits copy. Keep markers on any new text, and never overwrite the owner's wording.
+- **All visible text is marked `COPY`** (`<!-- COPY -->` in markup, `// COPY` in scripts) and is
+  owner-controlled. **Never change existing copy without showing current → proposed text and getting
+  an explicit "yes, I'm sure" first**, even for typos. See `.claude/skills/edit-copy/SKILL.md`.
+  Keep the owner's wording word for word in refactors, and mark any new text COPY.
 - **Database changes ship as a new `supabase/<name>.sql` file** that is safe to re-run, and must be
   run before the site update that needs it. Also fold the change into `setup.sql` for fresh setups.
 - **Secrets:** never ask for or commit the service_role key, database password, or admin password.
