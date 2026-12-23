@@ -12,7 +12,7 @@ export const FONT = { // 5x7 pixel font, '#' = filled
   T: ["#####","..#..","..#..","..#..","..#..","..#..","..#.."],
   N: ["#...#","##..#","#.#.#","#..##","#...#","#...#","#...#"],
   I: ["###",".#.",".#.",".#.",".#.",".#.","###"],   // trimmed to 3 wide so T-I and I-! spacing matches the other letters
-  "!": ["#","#","#","#","#",".","#"],   // one column wide, so it sits close to the letter before it
+  "!": ["#","#","#","#",".",".","#"],   // one column wide, so it sits close to the letter before it
 };
 
 export const LINES = ["HAPPY", "40TH", "NATI!"]; // COPY: the big mosaic message. Only letters in FONT above can be used; add a 5x7 shape there for any new letter.
