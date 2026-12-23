@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a08">
-<title>Natalie's 40th Birthday Scavenger Hunt</title> <!-- COPY -->
+<title>Natalie's 40th Birthday Scavenger Hunt</title> <!-- HUMAN -->
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -51,36 +51,36 @@
 </head>
 <body>
 <main>
-  <div class="eyebrow">Nat's 40th Birthday Scavenger Hunt</div> <!-- COPY -->
-  <h1>Ok What am I Doing?</h1> <!-- COPY -->
-  <p>We're making Nat a giant photo mosaic with a top secret birthday message.</p> <!-- COPY -->
+  <div class="eyebrow">Nat's 40th Birthday Scavenger Hunt</div> <!-- HUMAN -->
+  <h1>Ok What am I Doing?</h1> <!-- HUMAN -->
+  <p>We're making Nat a giant photo mosaic with a top secret birthday message.</p> <!-- HUMAN -->
 
   <section class="card">
-    <h2>How it works</h2> <!-- COPY -->
+    <h2>How it works</h2> <!-- HUMAN -->
     <ol>
-      <li>Pick a color below. The ones with the fewest photos need you most.</li> <!-- COPY -->
-      <li>If you get bored of yellows (somehow), check out colors 34&ndash;40. It's fine to have multiple folks upload pics for the same color.</li> <!-- COPY -->
-      <li>Search the museum for an image with <b>that exact color</b> in it: a painting, t-shirt, sandwich, toilet, etc.</li> <!-- COPY -->
-      <li>Snap a pic and send it in. Do as many colors as you like!</li> <!-- COPY -->
+      <li>Pick a color below. The ones with the fewest photos need you most.</li> <!-- HUMAN -->
+      <li>If you get bored of yellows (somehow), check out colors 34&ndash;40. It's fine to have multiple folks upload pics for the same color, in fact it will make the final product more interesting!</li> <!-- HUMAN -->
+      <li>Search the museum for an image with <b>that exact color</b> in it: a painting, t-shirt, sandwich, toilet bowl, etc.</li> <!-- HUMAN -->
+      <li>Snap a pic and send it in. Do as many colors as you like!</li> <!-- HUMAN -->
     </ol>
     <div class="totals">
-      <div><b id="tPhotos">–</b><small>photos so far</small></div> <!-- COPY -->
-      <div><b id="tColors">–</b><small>colors found</small></div> <!-- COPY -->
+      <div><b id="tPhotos">–</b><small>photos uploaded</small></div> <!-- HUMAN -->
+      <div><b id="tColors">–</b><small>colors matched</small></div> <!-- HUMAN -->
     </div>
   </section>
 
   <div class="bar">
-    <h2>The 40 colors</h2> <!-- COPY -->
-    <div class="sort" role="group" aria-label="Sort colors"> <!-- COPY -->
-      <button type="button" id="byNum" aria-pressed="true">By number</button> <!-- COPY -->
-      <button type="button" id="byNeed" aria-pressed="false">Fewest photos</button> <!-- COPY -->
+    <h2>40 colors</h2> <!-- HUMAN -->
+    <div class="sort" role="group" aria-label="Sort colors"> <!-- HUMAN -->
+      <button type="button" id="byNum" aria-pressed="true">By number</button> <!-- HUMAN -->
+      <button type="button" id="byNeed" aria-pressed="false">Fewest photos</button> <!-- HUMAN -->
     </div>
   </div>
   <div id="err" class="err" role="status"></div>
   <div id="grid" class="grid"></div>
 
   <div class="key" id="key"></div>
-  <small class="note">Photos stay hidden until the reveal.</small> <!-- COPY -->
+  <small class="note">Other people's photos stay hidden until the scavenger hunt ends.</small> <!-- HUMAN -->
 </main>
 
 <script src="js/vendor/supabase.js"></script>
@@ -92,8 +92,8 @@ const pal = palette(), $ = (id) => document.getElementById(id);
 let counts = null, sort = "num";
 
 const CAMERA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"/></svg>';
-document.getElementById("key").innerHTML = `<span><i class="mine" style="width:22px;height:22px;font-size:13px;font-style:normal">✓</i>You sent one from this phone</span><span><i class="has" style="background:#3a3426">${CAMERA}</i>Someone has sent one</span>`; // COPY
-const countText = (c) => c == null ? "" : c === 0 ? "No photos yet" : c === 1 ? "1 photo" : `${c} photos`; // COPY
+document.getElementById("key").innerHTML = `<span><i class="mine" style="width:22px;height:22px;font-size:13px;font-style:normal">✓</i>You uploaded a photo</span><span><i class="has" style="background:#3a3426">${CAMERA}</i>Someone has uploaded a photo</span>`; // HUMAN
+const countText = (c) => c == null ? "" : c === 0 ? "No photos" : c === 1 ? "1 photo" : `${c} photos`; // HUMAN
 
 function render() {
   const list = [...pal];
@@ -101,7 +101,7 @@ function render() {
   $("grid").innerHTML = list.map(p => {
     const c = counts ? (counts[p.n] || 0) : null, mine = localStorage.getItem(`nati40-done-${p.n}`);
     const badge = mine ? `<span class="mine${p.label === "green" ? " alt" : ""}" aria-hidden="true">✓</span>` : c ? `<span class="has" aria-hidden="true">${CAMERA}</span>` : "";
-    return `<a class="sw" href="upload.html?n=${p.n}" style="background:${p.color};color:${p.ink}" aria-label="Color ${p.n}, ${p.label}. ${countText(c)}${mine ? " You sent one." : ""}">${badge}<b>${p.n}</b><small>${countText(c)}</small></a>`; // COPY: "Color 12, yellow." is read aloud by screen readers
+    return `<a class="sw" href="upload.html?n=${p.n}" style="background:${p.color};color:${p.ink}" aria-label="Color ${p.n}, ${p.label}. ${countText(c)}${mine ? " You sent one." : ""}">${badge}<b>${p.n}</b><small>${countText(c)}</small></a>`; // HUMAN: "Color 12, yellow." is read aloud by screen readers
   }).join("");
   if (counts) {
     $("tPhotos").textContent = Object.values(counts).reduce((a, b) => a + b, 0);
