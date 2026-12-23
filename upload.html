@@ -139,6 +139,8 @@ $("file").addEventListener("change", async (e) => {
   try { img = await createImageBitmap(f, { imageOrientation: "from-image" }); }
   catch { $("err").textContent = "Couldn't open that photo. Try a JPG or PNG."; show("stepCrop"); return; } // COPY
   show("stepCrop"); layout();
+  // Scroll so the big #number sits at the top of the screen: the crop box below can't trap the scroll.
+  requestAnimationFrame(() => scrollTo({ top: $("swatch").getBoundingClientRect().top + scrollY - 8, behavior: "smooth" }));
   view.s = Math.max(S / img.width, S / img.height); // cover the frame
   view.x = (S - img.width * view.s) / 2; view.y = (S - img.height * view.s) / 2;
   draw();
