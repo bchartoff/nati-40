@@ -15,13 +15,16 @@
   :root { --bg:#0b0a08; --ink:#f6efe0; --muted:#a59c88; --gold:#f2c94c; --sheet:#17150f; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  body { display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(40px + env(safe-area-inset-bottom)); box-sizing: border-box; height: 100dvh; overflow: hidden; }
+  body { display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(60px + env(safe-area-inset-bottom)); box-sizing: border-box; height: 100dvh; overflow: hidden; }
   #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
   #stage, footer { position: relative; z-index: 1; pointer-events: none; }
   #stage { padding-top: calc(16px + env(safe-area-inset-top)) !important; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .footnote { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1; background: rgba(11,10,8,.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-align: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
   .footnote p { margin: 0; color: var(--muted); font-size: 13px; }
+  .footnote .about { margin-top: 4px; }
+  .footnote .about a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .footnote .about svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 5px; border-radius: 2px; }
   #frame, #zoomui { pointer-events: auto; }
   .plate { display: inline-block; background: rgba(11,10,8,.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 16px; padding: 10px 18px; box-shadow: 0 0 0 1px #2a261c; }
   #stage { position: relative; display: flex; justify-content: center; padding: 0 10px; }
@@ -70,7 +73,9 @@
   <div class="stat"><b id="nPeople">0</b><small>friends</small></div></div> <!-- COPY -->
   <div id="zoomui"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div> <!-- COPY -->
 </footer>
-<div class="footnote"><p id="sub">Made by the people who love you · tap any square</p></div> <!-- COPY -->
+<div class="footnote"><p id="sub">Made by the people who love you · tap any square</p>
+  <p class="about"><a href="https://en.wikipedia.org/wiki/Wiphala" target="_blank" rel="noopener"><svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1" fill="#fff"/><rect x="1" y="0" width="1" height="1" fill="#ffdc0f"/><rect x="2" y="0" width="1" height="1" fill="#ee7b13"/><rect x="3" y="0" width="1" height="1" fill="#dc151b"/><rect x="4" y="0" width="1" height="1" fill="#762d66"/><rect x="5" y="0" width="1" height="1" fill="#1147ae"/><rect x="6" y="0" width="1" height="1" fill="#078731"/><rect x="0" y="1" width="1" height="1" fill="#078731"/><rect x="1" y="1" width="1" height="1" fill="#fff"/><rect x="2" y="1" width="1" height="1" fill="#ffdc0f"/><rect x="3" y="1" width="1" height="1" fill="#ee7b13"/><rect x="4" y="1" width="1" height="1" fill="#dc151b"/><rect x="5" y="1" width="1" height="1" fill="#762d66"/><rect x="6" y="1" width="1" height="1" fill="#1147ae"/><rect x="0" y="2" width="1" height="1" fill="#1147ae"/><rect x="1" y="2" width="1" height="1" fill="#078731"/><rect x="2" y="2" width="1" height="1" fill="#fff"/><rect x="3" y="2" width="1" height="1" fill="#ffdc0f"/><rect x="4" y="2" width="1" height="1" fill="#ee7b13"/><rect x="5" y="2" width="1" height="1" fill="#dc151b"/><rect x="6" y="2" width="1" height="1" fill="#762d66"/><rect x="0" y="3" width="1" height="1" fill="#762d66"/><rect x="1" y="3" width="1" height="1" fill="#1147ae"/><rect x="2" y="3" width="1" height="1" fill="#078731"/><rect x="3" y="3" width="1" height="1" fill="#fff"/><rect x="4" y="3" width="1" height="1" fill="#ffdc0f"/><rect x="5" y="3" width="1" height="1" fill="#ee7b13"/><rect x="6" y="3" width="1" height="1" fill="#dc151b"/><rect x="0" y="4" width="1" height="1" fill="#dc151b"/><rect x="1" y="4" width="1" height="1" fill="#762d66"/><rect x="2" y="4" width="1" height="1" fill="#1147ae"/><rect x="3" y="4" width="1" height="1" fill="#078731"/><rect x="4" y="4" width="1" height="1" fill="#fff"/><rect x="5" y="4" width="1" height="1" fill="#ffdc0f"/><rect x="6" y="4" width="1" height="1" fill="#ee7b13"/><rect x="0" y="5" width="1" height="1" fill="#ee7b13"/><rect x="1" y="5" width="1" height="1" fill="#dc151b"/><rect x="2" y="5" width="1" height="1" fill="#762d66"/><rect x="3" y="5" width="1" height="1" fill="#1147ae"/><rect x="4" y="5" width="1" height="1" fill="#078731"/><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="6" y="5" width="1" height="1" fill="#ffdc0f"/><rect x="0" y="6" width="1" height="1" fill="#ffdc0f"/><rect x="1" y="6" width="1" height="1" fill="#ee7b13"/><rect x="2" y="6" width="1" height="1" fill="#dc151b"/><rect x="3" y="6" width="1" height="1" fill="#762d66"/><rect x="4" y="6" width="1" height="1" fill="#1147ae"/><rect x="5" y="6" width="1" height="1" fill="#078731"/><rect x="6" y="6" width="1" height="1" fill="#fff"/></svg>What's the background image?</a></p> <!-- COPY -->
+</div> <!-- COPY -->
 <div id="scrim"></div>
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="who">
   <div class="grab"></div>
