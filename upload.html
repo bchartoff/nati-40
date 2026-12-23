@@ -40,7 +40,8 @@
   .pair i:first-child { border-radius: 10px 0 0 10px; } .pair i:last-child { border-radius: 0 10px 10px 0; }
   .meter { flex: 1; }
   .meter .bar { height: 8px; border-radius: 4px; background: #2c271c; overflow: hidden; margin-top: 6px; }
-  .meter .bar div { height: 100%; width: 0; border-radius: 4px; background: var(--gold); transition: width .15s; }
+  .meter .bar div { height: 100%; width: 0; border-radius: 4px; background: var(--gold); transition: width .15s, background-color .15s; }
+  .gate { display: block; text-align: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
   .meter b { font-weight: 600; }
   label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
   textarea { width: 100%; min-height: 96px; margin-top: 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #0f0d09; color: var(--ink); font: 17px/1.4 Inter, sans-serif; resize: vertical; }
@@ -89,7 +90,8 @@
     <label for="msg">A message for Nati <span style="font-weight:400;color:var(--muted)">(optional)</span></label> <!-- COPY -->
     <textarea id="msg" maxlength="500" placeholder="A memory, a wish, an inside joke…"></textarea> <!-- COPY -->
     <small id="msgCount" class="count">0 / 500</small> <!-- COPY -->
-    <button id="submit" class="btn" type="button">Send it in</button> <!-- COPY -->
+    <button id="submit" class="btn" type="button" disabled>Send it in</button> <!-- COPY -->
+    <small id="gate" class="gate">Get the match to 90% to send it in.</small> <!-- COPY -->
     <label class="btn ghost" for="file">Use a different photo</label> <!-- COPY -->
     <div id="err" class="err" role="alert"></div>
   </section>
@@ -170,6 +172,9 @@ function draw() {
   ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(win.x, win.y, win.size, win.size);
   scheduleMatch();
 }
+// Photos can only be sent once the match is at least PASS (90%).
+const PASS = 0.9; let matchOK = false, sending = false;
+function gateSubmit() { if (sending) return; $("submit").disabled = !matchOK; $("gate").hidden = matchOK; }
 let matchT = 0;
 function scheduleMatch() { cancelAnimationFrame(matchT); matchT = requestAnimationFrame(updateMatch); }
 const probe = document.createElement("canvas"); probe.width = probe.height = 24; const pctx = probe.getContext("2d", { willReadFrequently: true });
@@ -185,6 +190,9 @@ function updateMatch() {
   const dE = withSpread(deltaE([R, G, B], hexRgb(pal[cur].color)), Math.sqrt(v / n));
   const score = Math.max(0, Math.min(1, 1 - dE / SCORE_ZERO));
   $("mBar").style.width = Math.round(score * 100) + "%";
+  // bar color: red → amber as it climbs, green once it's good enough to send
+  $("mBar").style.background = score >= PASS ? "#2fb35a" : `hsl(${Math.round(score / PASS * 45)}, 85%, 55%)`;
+  matchOK = score >= PASS; gateSubmit();
   $("mPct").textContent = Math.round(score * 100) + "%"; // same number the bar shows
   $("mLabel").textContent = dE < GREAT ? "Great match!" : dE < CLOSE ? "Close, nice." : dE < NEAR ? "Getting there" : "Try a different spot"; // COPY
 }
@@ -256,9 +264,10 @@ $("help").onclick = () => {
 // ---------- submit
 function toBlob(canvas, q) { return new Promise(res => canvas.toBlob(res, "image/jpeg", q)); }
 $("submit").onclick = async () => {
+  if (!matchOK || sending) return;
   const name = $("name").value.trim();
   if (!name) { $("err").textContent = "Add your name so Nati knows who found it."; $("name").focus(); return; } // COPY
-  $("submit").disabled = true; $("submit").textContent = "Sending…"; $("err").textContent = ""; // COPY
+  sending = true; $("submit").disabled = true; $("submit").textContent = "Sending…"; $("err").textContent = ""; // COPY
   try {
     const k = Math.min(1, 1800 / Math.max(img.width, img.height));
     const full = document.createElement("canvas"); full.width = Math.round(img.width * k); full.height = Math.round(img.height * k);
@@ -271,7 +280,7 @@ $("submit").onclick = async () => {
     $("swStatus").textContent = "Done, thank you!"; show("stepDone"); // COPY
   } catch (e) {
     console.error(e); $("err").textContent = "Upload didn't go through. Check your connection and try again."; // COPY
-  } finally { $("submit").disabled = false; $("submit").textContent = "Send it in"; } // COPY
+  } finally { sending = false; $("submit").textContent = "Send it in"; gateSubmit(); } // COPY
 };
 $("again").onclick = () => select(cur);
 
