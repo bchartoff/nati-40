@@ -310,7 +310,7 @@ function de2000([L1, a1, b1], [L2, a2, b2]) {
 }
 function deltaE(a, b) { return de2000(lab(a), lab(b)); }
 // Match thresholds on the CIEDE2000 scale, used by the meter and by "find the best spot".
-const GREAT = 5, CLOSE = 10, NEAR = 16, SCORE_ZERO = 25; // score = 1 - dE / SCORE_ZERO
+const GREAT = 5, CLOSE = 10, NEAR = 16, SCORE_ZERO = 50; // score = 1 - dE / SCORE_ZERO, so 90% (the send gate) = GREAT
 // Even squares win: add a penalty for how much the pixels vary (Lab spread). A little texture
 // (spread under SPREAD_FREE) is free; past that, each point of spread adds 0.3 to the distance.
 const SPREAD_FREE = 4, SPREAD_WEIGHT = 0.3;
