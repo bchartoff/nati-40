@@ -1,0 +1,32 @@
+/* Colors and basics shared by every page. */
+:root {
+  --backgroundColor: #0b0a08;
+  --cardColor: #17150f;
+  --lineColor: #2c271c;
+  --inkColor: #f6efe0;
+  --mutedColor: #a59c88;
+  --goldColor: #f2c94c;
+  --darkInkColor: #1b1608;
+  --inputColor: #0f0d09;
+  --errorColor: #ff9b8a;
+  --headingFont: Fraunces, Georgia, serif;
+  --bodyFont: Inter, system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--backgroundColor);
+  color: var(--inkColor);
+  font: 16px/1.45 var(--bodyFont);
+  -webkit-font-smoothing: antialiased;
+}
+.isHidden {
+  display: none !important;
+}
+/* mosaic-test.html fallback link */
+.testMosaicLink {
+  color: var(--goldColor);
+}

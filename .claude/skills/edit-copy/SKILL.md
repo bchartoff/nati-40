@@ -34,10 +34,11 @@ translating, or "tidying" while doing other work.
   rewrite them.
 
 ## How to edit once confirmed
-- Find text: `grep -n "COPY" *.html js/*.js`. Markers are `<!-- COPY -->` (markup) or `// COPY` (script).
+- Find text: `grep -rn "COPY\|HUMAN" *.html js/`. Visible text lives in the page's `.html` file and its
+  script in `js/pages/`. Markers are `<!-- COPY -->` (markup) or `// COPY` (script).
 - Change only the words inside quotes or between tags. Keep `${...}` placeholders.
 - Inside double-quoted script strings, don't add unescaped `"`. Inside backtick templates, the
   marker must be `<!-- COPY -->`, never `// COPY` (it would show on screen).
-- The big mosaic message is `LINES` in `js/mosaic.js`. Only letters in `FONT` work; changing it
+- The big mosaic message is `MESSAGE_LINES` in `js/mosaicDesign.js`. Only letters in `PIXEL_FONT` work; changing it
   reassigns mosaic cells, so only before real uploads, or reset after.
 - Check: load each changed page and confirm no "COPY" or "//" shows on screen.

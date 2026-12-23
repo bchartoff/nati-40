@@ -1,0 +1,38 @@
+/* Preview page: the design as flat paint-by-numbers. */
+body {
+  margin: 0;
+  background: #111;
+  color: #eee;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+header {
+  padding: 12px 16px;
+}
+header label {
+  margin-left: 12px;
+}
+#previewCanvas {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+#swatchLegend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+  padding: 16px;
+}
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatchChip {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  flex: none;
+}

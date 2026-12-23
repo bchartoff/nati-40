@@ -1,0 +1,187 @@
+/* Upload page: photograph one color and crop to the best match. */
+:root {
+  --swatchColor: #f2c94c;
+}
+main {
+  max-width: 520px;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -6px 0 6px;
+  color: var(--mutedColor);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+}
+.swatchCard {
+  margin-top: 12px;
+  border-radius: 20px;
+  background: var(--swatchColor);
+  aspect-ratio: 5 / 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 16px 18px;
+  color: var(--swatchInkColor, var(--darkInkColor));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+.swatchCard b {
+  font: 800 56px/0.9 var(--headingFont);
+}
+.swatchCard span {
+  font-size: 13px;
+  opacity: 0.8;
+  text-align: right;
+}
+input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+#cropArea {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+}
+#cropCanvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.cropHint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: #fff;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+.matchRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+.colorPair {
+  display: flex;
+  flex: none;
+}
+.colorPair i {
+  width: 40px;
+  height: 52px;
+  display: block;
+}
+.colorPair i:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.colorPair i:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.matchMeter {
+  flex: 1;
+}
+.matchMeter b {
+  font-weight: 600;
+}
+.matchPercent {
+  font-weight: 600;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.matchBarTrack {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--lineColor);
+  overflow: hidden;
+  margin-top: 6px;
+}
+#matchBar {
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: var(--goldColor);
+  transition:
+    width 0.15s,
+    background-color 0.15s;
+}
+.matchGateNote {
+  display: block;
+  text-align: center;
+  color: var(--mutedColor);
+  font-size: 13px;
+  margin-top: 8px;
+}
+.bestSpotMessage {
+  min-height: 0;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--mutedColor);
+  text-align: center;
+}
+.bestSpotMessage:empty {
+  display: none;
+}
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.optionalHint {
+  font-weight: 400;
+  color: var(--mutedColor);
+}
+input[type="text"],
+textarea {
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--lineColor);
+  background: var(--inputColor);
+  color: var(--inkColor);
+}
+input[type="text"] {
+  min-height: 50px;
+  padding: 0 14px;
+  font:
+    17px Inter,
+    sans-serif;
+}
+textarea {
+  min-height: 96px;
+  padding: 12px 14px;
+  font:
+    17px/1.4 Inter,
+    sans-serif;
+  resize: vertical;
+}
+.characterCount {
+  display: block;
+  text-align: right;
+  color: var(--mutedColor);
+  font-size: 12px;
+  margin-top: 4px;
+}
+#uploadError {
+  margin-top: 10px;
+}
+.doneCard {
+  text-align: center;
+  padding: 26px 16px;
+}
+.doneHeadline {
+  font: 800 34px/1.1 var(--headingFont);
+  color: var(--goldColor);
+  margin-bottom: 6px;
+}

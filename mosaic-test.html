@@ -1,24 +1,18 @@
 <!doctype html>
 <!-- Every bit of text people see is marked COPY. Search this file for "COPY" to edit wording. -->
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Mosaic test</title> <!-- COPY -->
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>
-  // Test view: the full mosaic filled with placeholder photos, no Supabase needed.
-  // /mosaic-test fills all 40 swatches; /mosaic-test?n=12 fills only 12.
-  const n = new URLSearchParams(location.search).get("n") || "40";
-  // FLAT: true shows each square as its exact swatch color (for design); false shows textured placeholder photos.
-  const FLAT = true;
-  location.replace("mosaic.html?demo=" + encodeURIComponent(n) + (FLAT ? "&flat" : ""));
-</script>
-</head>
-<body style="background:#0b0a08;color:#ccc;font-family:sans-serif">
-  <p><a href="mosaic.html?demo=40" style="color:#f2c94c">Open the test mosaic</a></p> <!-- COPY -->
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Mosaic test</title> <!-- COPY -->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <script src="js/pages/mosaicTest.js"></script>
+  </head>
+  <body>
+    <p><a class="testMosaicLink" href="mosaic.html?demo=40">Open the test mosaic</a></p> <!-- COPY -->
+  </body>
 </html>

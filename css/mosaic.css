@@ -1,0 +1,293 @@
+/* Mosaic page: the finished mosaic over a tiled gold background, plus the photo sheet. */
+:root {
+  --sheetColor: #17150f;
+}
+html,
+body {
+  height: 100%;
+  font: 15px/1.4 var(--bodyFont);
+}
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  height: 100dvh;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.screenReaderOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.glassPlate {
+  display: inline-block;
+  background: rgba(11, 10, 8, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 16px;
+  padding: 10px 18px;
+  box-shadow: 0 0 0 1px #2a261c;
+}
+
+/* page background and the mosaic */
+#backgroundCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+#mosaicStage,
+#mosaicControls {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+#mosaicStage {
+  display: flex;
+  justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) 10px 0;
+}
+#mosaicFrame {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  background: #000;
+  pointer-events: auto;
+}
+#surpriseVeil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: rgba(11, 10, 8, 0.72);
+  backdrop-filter: blur(3px);
+}
+#surpriseVeil[hidden] {
+  display: none;
+}
+#surpriseVeil b {
+  display: block;
+  font: 800 26px/1.15 var(--headingFont);
+  color: var(--goldColor);
+  margin-bottom: 6px;
+}
+#surpriseVeil span {
+  color: var(--inkColor);
+}
+
+/* stats and zoom buttons under the mosaic */
+#mosaicControls {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.statsRow {
+  display: flex;
+  gap: 20px;
+}
+.stat b {
+  display: block;
+  font: 800 22px/1 var(--headingFont);
+  color: var(--goldColor);
+}
+.stat small {
+  color: var(--mutedColor);
+  font-size: 12px;
+}
+#zoomControls {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  pointer-events: auto;
+}
+#zoomControls button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 0;
+  background: rgba(23, 21, 15, 0.85);
+  color: var(--inkColor);
+  font-size: 22px;
+  line-height: 1;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px #3a3426;
+}
+
+/* footer bar */
+.footnoteBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  background: rgba(11, 10, 8, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  text-align: center;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.footnoteBar p {
+  margin: 0;
+  color: var(--mutedColor);
+  font-size: 13px;
+}
+.footnoteBar .aboutBackgroundLink {
+  margin-top: 4px;
+}
+.footnoteBar .aboutBackgroundLink a {
+  color: var(--mutedColor);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.footnoteBar .aboutBackgroundLink img {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+
+/* bottom sheet with one photo */
+#sheetScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+#photoSheet {
+  position: fixed;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--sheetColor);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  transform: translateY(105%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+  max-height: 92dvh;
+  overflow: auto;
+}
+body.isSheetOpen #sheetScrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+body.isSheetOpen #photoSheet {
+  transform: none;
+}
+.sheetGrabHandle {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: #3a3426;
+  margin: 0 auto 12px;
+}
+#sheetPhoto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  background: #222 center / contain no-repeat;
+  position: relative;
+}
+#sampleRing {
+  position: absolute;
+  border: 3px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+}
+.sheetDetails {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+#sheetCrop {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  flex: none;
+  background: center / cover;
+  box-shadow: 0 0 0 3px var(--swatchColor, #fff);
+}
+.sheetDetails h2 {
+  margin: 0;
+  font: 700 22px/1.15 var(--headingFont);
+}
+.sheetDetails p {
+  margin: 2px 0 0;
+  color: var(--mutedColor);
+  font-size: 13px;
+}
+#sheetMessage {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #211d15;
+  font:
+    16px/1.45 Inter,
+    sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#sheetMessage[hidden] {
+  display: none;
+}
+.swatchChip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  margin-right: 4px;
+}
+.sheetNavigation {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.sheetNavigation button {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 0;
+  background: #262219;
+  color: var(--inkColor);
+  font:
+    600 15px Inter,
+    sans-serif;
+}
+.sheetNavigation button.primaryButton {
+  background: var(--goldColor);
+  color: var(--darkInkColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  #photoSheet,
+  #sheetScrim {
+    transition: none;
+  }
+}
