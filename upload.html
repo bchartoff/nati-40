@@ -150,9 +150,10 @@ function layout() {
   S = w; cv.width = w * dpr; cv.height = w * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   win.size = Math.round(S * 0.5); win.x = (S - win.size) / 2; win.y = (S - win.size) / 2;
 }
+const scaleLimits = () => { const minS = win.size / Math.min(img.width, img.height); return [minS, minS * 40]; };
 function clamp() {
-  const minS = win.size / Math.min(img.width, img.height) * 1.0;
-  view.s = Math.max(minS, Math.min(view.s, minS * 40));
+  const [minS, maxS] = scaleLimits();
+  view.s = Math.max(minS, Math.min(view.s, maxS));
   // keep the square fully over the photo
   view.x = Math.min(win.x, Math.max(win.x + win.size - img.width * view.s, view.x));
   view.y = Math.min(win.y, Math.max(win.y + win.size - img.height * view.s, view.y));
@@ -197,7 +198,9 @@ wrap.addEventListener("pointermove", e => {
 const up = e => { pts.delete(e.pointerId); last = snap(); };
 wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
 wrap.addEventListener("wheel", e => { if (!img) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.002)); draw(); }, { passive: false });
-function zoomAt(px, py, k) { const s2 = view.s * k; view.x = px - (px - view.x) * (s2 / view.s); view.y = py - (py - view.y) * (s2 / view.s); view.s = s2; }
+function zoomAt(px, py, k) {
+  // Cap the scale here, so at max/min zoom the photo just stops instead of sliding toward a corner.
+  const [minS, maxS] = scaleLimits(), s2 = Math.max(minS, Math.min(view.s * k, maxS)); view.x = px - (px - view.x) * (s2 / view.s); view.y = py - (py - view.y) * (s2 / view.s); view.s = s2; }
 addEventListener("resize", () => { if (img && !$("stepCrop").classList.contains("hide")) { const r = cropRect(); layout(); view.s = win.size / r.size; view.x = win.x - r.x * view.s; view.y = win.y - r.y * view.s; draw(); } });
 
 
