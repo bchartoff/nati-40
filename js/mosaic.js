@@ -48,13 +48,13 @@ export const WIPHALA = [ // COPY: each name shows on the upload page as "Find th
   { name: "green",  color: "#018a2c" },
 ];
 
-// The 32 golds, pale at the top to deep at the bottom. Used when there are 32 golds (gradient letters + outline).
-export const GOLDS = [ // all read as yellow on their own; the ramp winds through pastel, neon/highlighter,
-  // lemon, banana, canary, golden and old-gold yellows so neighbours stay easy to tell apart
-  "#fff6a8", "#fdf89a", "#fbfa8a", "#fafb79", "#f8fd65", "#f6fe4c", "#f9f199", "#fbf086",
-  "#fcf173", "#fdf15c", "#fef23c", "#fbea4b", "#f9e65d", "#f7e16c", "#f9da5f", "#fcd642",
-  "#ffd300", "#fce27d", "#fbe690", "#fecf40", "#ffc914", "#f8c207", "#f2bc05", "#ebb702",
-  "#e4b100", "#ebc03c", "#eec74b", "#e2bb41", "#dcb53a", "#d7af33", "#d1a82b", "#cca222",
+// The 32 golds, pale at the top to deep at the bottom: cream, butter, canary, sunflower, amber,
+// marigold, then a short run of bronze. Used when there are 32 golds (gradient letters + outline).
+export const GOLDS = [
+  "#fffbe3", "#fff9d2", "#fff7c1", "#fff4af", "#fff29d", "#fff28a", "#fff174", "#fff05b",
+  "#ffed42", "#ffe730", "#ffe110", "#ffdc00", "#ffd600", "#ffd100", "#ffcb00", "#ffc600",
+  "#ffc000", "#ffbb00", "#ffb500", "#ffaf00", "#fdaa02", "#f9a405", "#f59f08", "#f09909",
+  "#e79206", "#dd8b04", "#d48401", "#c97c00", "#bb7200", "#ad6800", "#9c5e00", "#8a5300",
 ];
 
 // Each swatch: n, kind ("gold" | "letter" | "outline" | "flag"), color, label (what to look for), ink (text color on it)
