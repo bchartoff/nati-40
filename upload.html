@@ -180,10 +180,10 @@ function updateMatch() {
   const n = d.length / 4; R /= n; G /= n; B /= n;
   $("mYours").style.background = `rgb(${R | 0},${G | 0},${B | 0})`;
   const dE = deltaE([R, G, B], hexRgb(pal[cur].color));
-  const score = Math.max(0, Math.min(1, 1 - dE / 40));
+  const score = Math.max(0, Math.min(1, 1 - dE / SCORE_ZERO));
   $("mBar").style.width = Math.round(score * 100) + "%";
   $("mPct").textContent = Math.round(score * 100) + "%"; // same number the bar shows
-  $("mLabel").textContent = dE < 10 ? "Great match!" : dE < 20 ? "Close, nice." : dE < 32 ? "Getting there" : "Try a different spot"; // COPY
+  $("mLabel").textContent = dE < GREAT ? "Great match!" : dE < CLOSE ? "Close, nice." : dE < NEAR ? "Getting there" : "Try a different spot"; // COPY
 }
 const pts = new Map(); let last = null;
 const snap = () => { const r = cv.getBoundingClientRect(), p = [...pts.values()]; if (!p.length) return null;
@@ -227,8 +227,8 @@ function bestSpot() {
     const s = Math.max(3, Math.round(m * frac)), step = Math.max(1, Math.round(s / 4)), area = s * s;
     for (let y = 0; y + s <= sc.h; y += step) for (let x = 0; x + s <= sc.w; x += step) {
       const mean = sc.sums.map(S => (S[(y + s) * sc.W + x + s] - S[y * sc.W + x + s] - S[(y + s) * sc.W + x] + S[y * sc.W + x]) / area);
-      const dE = Math.hypot(mean[0] - target[0], mean[1] - target[1], mean[2] - target[2]);
-      const score = dE + (0.36 - frac) * 6; // nudge toward bigger squares when matches are close
+      const dE = de2000(mean, target);
+      const score = dE + (0.36 - frac) * 3; // nudge toward bigger squares when matches are close
       if (!best || score < best.score) best = { score, dE, x, y, s };
     }
   }
@@ -238,7 +238,7 @@ $("help").onclick = () => {
   if (!img) return;
   const b = bestSpot();
   const from = { ...view }, s2 = win.size / b.size, to = { s: s2, x: win.x - b.x * s2, y: win.y - b.y * s2 };
-  const msg = b.dE < 10 ? "Found a great spot!" : b.dE < 20 ? "Found a close spot." : b.dE < 32 ? "This is the closest spot. Moving it by hand might do better." : "Nothing in this photo is very close. Try another photo."; // COPY
+  const msg = b.dE < GREAT ? "Found a great spot!" : b.dE < CLOSE ? "Found a close spot." : b.dE < NEAR ? "This is the closest spot. Moving it by hand might do better." : "Nothing in this photo is very close. Try another photo."; // COPY
   $("helpMsg").textContent = msg;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { Object.assign(view, to); draw(); return; }
   const t0 = performance.now();
@@ -279,7 +279,25 @@ function lab([r, g, b]) {
   [x, y, z] = [x, y, z].map(v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
-function deltaE(a, b) { const A = lab(a), B = lab(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }
+// CIEDE2000: a perceptual color distance. Plain Lab distance overstates differences in saturation
+// (a slightly duller gold scores far off); this weighs them the way eyes do. ~2 is barely visible, ~5 close, ~10 clearly different.
+function de2000([L1, a1, b1], [L2, a2, b2]) {
+  const rad = Math.PI / 180, C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cb = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Cb ** 7 / (Cb ** 7 + 25 ** 7)));
+  const a1p = a1 * (1 + G), a2p = a2 * (1 + G), C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+  const hue = (b, a) => { if (!b && !a) return 0; const h = Math.atan2(b, a) / rad; return h < 0 ? h + 360 : h; };
+  const h1 = hue(b1, a1p), h2 = hue(b2, a2p), dL = L2 - L1, dC = C2p - C1p;
+  let dh = 0; if (C1p * C2p) { dh = h2 - h1; if (dh > 180) dh -= 360; else if (dh < -180) dh += 360; }
+  const dH = 2 * Math.sqrt(C1p * C2p) * Math.sin(dh / 2 * rad), Lb = (L1 + L2) / 2, Cbp = (C1p + C2p) / 2;
+  let hb = h1 + h2; if (C1p * C2p) { if (Math.abs(h1 - h2) > 180) hb += hb < 360 ? 360 : -360; hb /= 2; }
+  const T = 1 - 0.17 * Math.cos((hb - 30) * rad) + 0.24 * Math.cos(2 * hb * rad) + 0.32 * Math.cos((3 * hb + 6) * rad) - 0.2 * Math.cos((4 * hb - 63) * rad);
+  const dTh = 30 * Math.exp(-(((hb - 275) / 25) ** 2)), RC = 2 * Math.sqrt(Cbp ** 7 / (Cbp ** 7 + 25 ** 7));
+  const SL = 1 + 0.015 * (Lb - 50) ** 2 / Math.sqrt(20 + (Lb - 50) ** 2), SC = 1 + 0.045 * Cbp, SH = 1 + 0.015 * Cbp * T, RT = -Math.sin(2 * dTh * rad) * RC;
+  return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
+}
+function deltaE(a, b) { return de2000(lab(a), lab(b)); }
+// Match thresholds on the CIEDE2000 scale, used by the meter and by "find the best spot".
+const GREAT = 5, CLOSE = 10, NEAR = 16, SCORE_ZERO = 25; // score = 1 - dE / SCORE_ZERO
 </script>
 </body>
 </html>
