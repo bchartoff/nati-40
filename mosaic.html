@@ -44,7 +44,7 @@
   body.open #sheet { transform: none; }
   .grab { width: 40px; height: 5px; border-radius: 3px; background: #3a3426; margin: 0 auto 12px; }
   #photo { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; background: #222 center / contain no-repeat; position: relative; }
-  #photo .ring { position: absolute; border: 3px solid #fff; border-radius: 6px; box-shadow: 0 0 0 9999px rgba(0,0,0,.35); }
+  #photo .ring { position: absolute; box-sizing: border-box; border: 3px solid #fff; border-radius: 4px; box-shadow: 0 0 0 9999px rgba(0,0,0,.35); }
   .meta { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
   #crop { width: 64px; height: 64px; border-radius: 10px; flex: none; background: center / cover; box-shadow: 0 0 0 3px var(--sw, #fff); }
   .meta h2 { margin: 0; font: 700 22px/1.15 Fraunces, Georgia, serif; }
@@ -230,11 +230,29 @@ function tap(e) {
 }
 // ---- sheet
 let cur = -1;
+// The photo is letterboxed inside a 4:3 box, so place the ring over where the image actually sits
+// (crop_box is a fraction of the image's width and height). Hidden until the image size is known.
+let ringFor = null;
+function placeRing(ph) {
+  const ring = document.getElementById("ring"), box = document.getElementById("photo");
+  ringFor = ph; ring.style.display = "none";
+  const im = new Image();
+  im.onload = () => {
+    if (ringFor !== ph) return;
+    const W = box.clientWidth, H = box.clientHeight, k = Math.min(W / im.naturalWidth, H / im.naturalHeight);
+    const dw = im.naturalWidth * k, dh = im.naturalHeight * k, ox = (W - dw) / 2, oy = (H - dh) / 2;
+    const [bx, by, bw, bh] = ph.cropBox, MIN = 16;
+    let w = bw * dw, h = bh * dh, l = ox + bx * dw, t = oy + by * dh;
+    if (w < MIN) { l -= (MIN - w) / 2; w = MIN; } if (h < MIN) { t -= (MIN - h) / 2; h = MIN; } // keep tiny crops visible
+    Object.assign(ring.style, { display: "", left: l + "px", top: t + "px", width: w + "px", height: h + "px" });
+  };
+  im.src = ph.fullUrl;
+}
+addEventListener("resize", () => { if (ringFor && document.body.classList.contains("open")) placeRing(ringFor); });
 function open(ph) {
   cur = photos.indexOf(ph); const sw = byN[ph.n];
   document.getElementById("photo").style.backgroundImage = `url("${ph.fullUrl}")`;
-  const [bx, by, bw, bh] = ph.cropBox, ring = document.getElementById("ring");
-  Object.assign(ring.style, { left: bx * 100 + "%", top: by * 100 + "%", width: bw * 100 + "%", height: bh * 100 + "%" });
+  placeRing(ph);
   const crop = document.getElementById("crop"); crop.style.backgroundImage = `url("${ph.cropUrl}")`; crop.style.setProperty("--sw", sw.color);
   document.getElementById("who").textContent = ph.name;
   const note = document.getElementById("note"); note.textContent = ph.message || ""; note.hidden = !ph.message;
