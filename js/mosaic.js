@@ -40,12 +40,12 @@ export const N_OUTLINE = OUTLINE ? 1 : 0, N_GOLD = 33 - N_OUTLINE - N_LETTER;
 export const LETTER_GOLD_FROM = OUTLINE ? 1 : 21;
 export const WIPHALA = [ // COPY: each name shows on the upload page as "Find this <name>" // order along each row; the white diagonal runs top-left to bottom-right
   { name: "white",  color: "#ffffff" },
-  { name: "yellow", color: "#ffdc0f" },  // one flat canary yellow, no gradient
-  { name: "orange", color: "#ee7b13" },
-  { name: "red",    color: "#dc151b" },
-  { name: "purple", color: "#762d66" },
-  { name: "blue",   color: "#1147ae" },
-  { name: "green",  color: "#078731" },
+  { name: "yellow", color: "#fcde02" },  // one flat canary yellow, no gradient (hex codes from Wikipedia's Wiphala color table)
+  { name: "orange", color: "#ec7808" },
+  { name: "red",    color: "#db0a13" },
+  { name: "purple", color: "#752864" },
+  { name: "blue",   color: "#0645b1" },
+  { name: "green",  color: "#018a2c" },
 ];
 
 // The 32 golds, pale at the top to deep at the bottom: cream, butter, canary, sunflower, amber,
