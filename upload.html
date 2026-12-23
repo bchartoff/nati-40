@@ -179,7 +179,10 @@ function updateMatch() {
   for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; }
   const n = d.length / 4; R /= n; G /= n; B /= n;
   $("mYours").style.background = `rgb(${R | 0},${G | 0},${B | 0})`;
-  const dE = deltaE([R, G, B], hexRgb(pal[cur].color));
+  // how much the pixels in the square vary: a busy patch that only averages to the color scores lower
+  const M = lab([R, G, B]); let v = 0;
+  for (let i = 0; i < d.length; i += 4) { const P = lab([d[i], d[i + 1], d[i + 2]]); v += (P[0] - M[0]) ** 2 + (P[1] - M[1]) ** 2 + (P[2] - M[2]) ** 2; }
+  const dE = withSpread(deltaE([R, G, B], hexRgb(pal[cur].color)), Math.sqrt(v / n));
   const score = Math.max(0, Math.min(1, 1 - dE / SCORE_ZERO));
   $("mBar").style.width = Math.round(score * 100) + "%";
   $("mPct").textContent = Math.round(score * 100) + "%"; // same number the bar shows
@@ -213,10 +216,10 @@ function buildScan() { // small Lab copy of the photo plus running sums for fast
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h).data, W = w + 1;
-  const sums = [0, 1, 2].map(() => new Float64Array(W * (h + 1)));
+  const sums = [0, 1, 2, 3, 4, 5].map(() => new Float64Array(W * (h + 1))); // L, a, b, then their squares (for spread)
   for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
-    const i = (yy * w + xx) * 4, L = lab([d[i], d[i + 1], d[i + 2]]);
-    for (let ch = 0; ch < 3; ch++) { const S = sums[ch]; S[(yy + 1) * W + xx + 1] = L[ch] + S[yy * W + xx + 1] + S[(yy + 1) * W + xx] - S[yy * W + xx]; }
+    const i = (yy * w + xx) * 4, L0 = lab([d[i], d[i + 1], d[i + 2]]), L = [...L0, L0[0] ** 2, L0[1] ** 2, L0[2] ** 2];
+    for (let ch = 0; ch < 6; ch++) { const S = sums[ch]; S[(yy + 1) * W + xx + 1] = L[ch] + S[yy * W + xx + 1] + S[(yy + 1) * W + xx] - S[yy * W + xx]; }
   }
   return { w, h, W, sums, k: w / img.width };
 }
@@ -226,8 +229,9 @@ function bestSpot() {
   for (const frac of [0.08, 0.12, 0.18, 0.26, 0.36]) {
     const s = Math.max(3, Math.round(m * frac)), step = Math.max(1, Math.round(s / 4)), area = s * s;
     for (let y = 0; y + s <= sc.h; y += step) for (let x = 0; x + s <= sc.w; x += step) {
-      const mean = sc.sums.map(S => (S[(y + s) * sc.W + x + s] - S[y * sc.W + x + s] - S[(y + s) * sc.W + x] + S[y * sc.W + x]) / area);
-      const dE = de2000(mean, target);
+      const m6 = sc.sums.map(S => (S[(y + s) * sc.W + x + s] - S[y * sc.W + x + s] - S[(y + s) * sc.W + x] + S[y * sc.W + x]) / area);
+      const mean = m6.slice(0, 3), spread = Math.sqrt(Math.max(0, m6[3] - mean[0] ** 2 + m6[4] - mean[1] ** 2 + m6[5] - mean[2] ** 2));
+      const dE = withSpread(de2000(mean, target), spread);
       const score = dE + (0.36 - frac) * 3; // nudge toward bigger squares when matches are close
       if (!best || score < best.score) best = { score, dE, x, y, s };
     }
@@ -298,6 +302,10 @@ function de2000([L1, a1, b1], [L2, a2, b2]) {
 function deltaE(a, b) { return de2000(lab(a), lab(b)); }
 // Match thresholds on the CIEDE2000 scale, used by the meter and by "find the best spot".
 const GREAT = 5, CLOSE = 10, NEAR = 16, SCORE_ZERO = 25; // score = 1 - dE / SCORE_ZERO
+// Even squares win: add a penalty for how much the pixels vary (Lab spread). A little texture
+// (spread under SPREAD_FREE) is free; past that, each point of spread adds 0.3 to the distance.
+const SPREAD_FREE = 4, SPREAD_WEIGHT = 0.3;
+const withSpread = (dE, spread) => dE + SPREAD_WEIGHT * Math.max(0, spread - SPREAD_FREE);
 </script>
 </body>
 </html>
