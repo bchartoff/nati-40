@@ -151,7 +151,7 @@ function layout() {
   S = w; cv.width = w * dpr; cv.height = w * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   win.size = Math.round(S * 0.5); win.x = (S - win.size) / 2; win.y = (S - win.size) / 2;
 }
-const scaleLimits = () => { const minS = win.size / Math.min(img.width, img.height); return [minS, minS * 20]; }; // max zoom: the square can shrink to 1/20 of the photo's short side
+const scaleLimits = () => { const minS = win.size / Math.min(img.width, img.height); return [minS, minS * 10]; }; // max zoom: the square can shrink to 1/10 of the photo's short side
 function clamp() {
   const [minS, maxS] = scaleLimits();
   view.s = Math.max(minS, Math.min(view.s, maxS));
@@ -226,7 +226,7 @@ function buildScan() { // small Lab copy of the photo plus running sums for fast
 function bestSpot() {
   const sc = scanCache ||= buildScan(), target = lab(hexRgb(pal[cur].color)), m = Math.min(sc.w, sc.h);
   let best = null;
-  for (const frac of [0.08, 0.12, 0.18, 0.26, 0.36]) {
+  for (const frac of [0.1, 0.14, 0.2, 0.28, 0.36]) { // smallest = the max-zoom limit
     const s = Math.max(3, Math.round(m * frac)), step = Math.max(1, Math.round(s / 4)), area = s * s;
     for (let y = 0; y + s <= sc.h; y += step) for (let x = 0; x + s <= sc.w; x += step) {
       const m6 = sc.sums.map(S => (S[(y + s) * sc.W + x + s] - S[y * sc.W + x + s] - S[(y + s) * sc.W + x] + S[y * sc.W + x]) / area);
