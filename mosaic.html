@@ -151,7 +151,7 @@ function draw() {
   for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
     const i = r * cols + c, n = cells[i], sw = byN[n].color, ph = cellPhoto[i];
     const x = snap(view.x + c * cs), y = snap(view.y + r * cs), w = snap(view.x + (c + 1) * cs) - x, h = snap(view.y + (r + 1) * cs) - y, s = Math.min(w, h);
-    const shown = ph && ready(ph.crop) && ((c * 7 + r * 13) % 100) / 100 < reveal;
+    const shown = ph && ready(ph.crop) && ((((c - r) * 37) % 100 + 100) % 100) / 100 < reveal;
     if (shown) {
       ctx.drawImage(ph.crop, x, y, w, h);
       if (TINT) { ctx.globalAlpha = TINT; ctx.fillStyle = sw; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
@@ -179,7 +179,7 @@ function drawBg() {
   for (let r = 0; r < bgRows; r++) for (let c = 0; c < bgCols; c++) {
     const snap = (v) => Math.round(v * dpr) / dpr;   // whole device pixels: no seams between tiles
     const { n, ph } = bgTile(c, r), x = snap(c * TILE), y = snap(r * TILE), w = snap((c + 1) * TILE) - x, h = snap((r + 1) * TILE) - y, s = TILE - 1;
-    if (!veiled && ph && ready(ph.crop) && ((c * 11 + r * 5) % 100) / 100 < reveal) {
+    if (!veiled && ph && ready(ph.crop) && ((((c - r) * 41) % 100 + 100) % 100) / 100 < reveal) {
       bctx.fillStyle = byN[n].color; bctx.fillRect(x, y, w, h);   // swatch color underneath hides any edge blending
       bctx.drawImage(ph.crop, x, y, w, h);
     }
