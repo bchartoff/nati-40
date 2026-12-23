@@ -151,7 +151,7 @@ function layout() {
   S = w; cv.width = w * dpr; cv.height = w * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   win.size = Math.round(S * 0.5); win.x = (S - win.size) / 2; win.y = (S - win.size) / 2;
 }
-const scaleLimits = () => { const minS = win.size / Math.min(img.width, img.height); return [minS, minS * 80]; }; // max zoom: the square can shrink to 1/80 of the photo's short side
+const scaleLimits = () => { const minS = win.size / Math.min(img.width, img.height); return [minS, minS * 40]; }; // max zoom: the square can shrink to 1/40 of the photo's short side
 function clamp() {
   const [minS, maxS] = scaleLimits();
   view.s = Math.max(minS, Math.min(view.s, maxS));
