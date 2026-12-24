@@ -62,15 +62,16 @@ export const WIPHALA_COLORS = [
   { name: "green", color: "#018a2c" },
 ];
 
-// The 32 golds, pale at the top to deep at the bottom: cream, butter, canary, sunflower, amber,
-// marigold, then a short run of bronze. Used when there are 32 golds (gradient letters + outline).
+// The 32 golds, top to bottom: pale lemon to full lemon (1-10), saturated yellow to rich gold (11-22),
+// then a fade to light gold (23-32). Neighbors are evenly spaced (CIEDE2000 about 1.8 to 2) so no two
+// look alike. Used when there are 32 golds (gradient letters + outline).
 // (kept 8 per row on purpose)
 // prettier-ignore
 export const GOLD_COLORS = [
-  "#fffbe3", "#fff9d2", "#fff7c1", "#fff4af", "#fff29d", "#fff28a", "#fff174", "#fff05b",
-  "#ffed42", "#ffe730", "#ffe110", "#ffdc00", "#ffd600", "#ffd100", "#ffcb00", "#ffc600",
-  "#ffc000", "#ffbb00", "#ffb500", "#ffaf00", "#fdaa02", "#f9a405", "#f59f08", "#f09909",
-  "#e79206", "#dd8b04", "#d48401", "#c97c00", "#bb7200", "#ad6800", "#9c5e00", "#8a5300",
+  "#fdfebc", "#fdfdb2", "#fdfca7", "#fcfc9b", "#fcfb8e", "#fbfa7f", "#faf86e", "#f9f75b",
+  "#f8f544", "#f6f321", "#f9ee16", "#fbe90f", "#fde408", "#ffdf00", "#fed800", "#fdd200",
+  "#fccc00", "#f9c500", "#f5be00", "#f0b700", "#eab000", "#e2a900", "#e1ae20", "#e1b331",
+  "#e2b940", "#e4bf4e", "#e6c55a", "#e8cb67", "#ead173", "#ecd680", "#eeda8d", "#f0df99",
 ];
 
 // Each swatch: { number, kind ("gold" | "letter" | "outline" | "flag"), color,
