@@ -62,16 +62,16 @@ export const WIPHALA_COLORS = [
   { name: "green", color: "#018a2c" },
 ];
 
-// The 32 golds, top to bottom: pale lemon to full lemon (1-10), saturated yellow to rich gold (11-22),
-// then a fade to light gold (23-32). Neighbors are evenly spaced (CIEDE2000 about 1.8 to 2) so no two
-// look alike. Used when there are 32 golds (gradient letters + outline).
+// The 32 golds, dark at the top to light at the bottom: dark rich gold (4), rich gold (9), canary (19),
+// pure yellow (21), neon (23), then a fade to pale lemon (32). Neighbors are evenly spaced (CIEDE2000
+// about 1.9 to 2.5) so no two look alike. Used when there are 32 golds (gradient letters + outline).
 // (kept 8 per row on purpose)
 // prettier-ignore
 export const GOLD_COLORS = [
-  "#fdfebc", "#fdfdb2", "#fdfca7", "#fcfc9b", "#fcfb8e", "#fbfa7f", "#faf86e", "#f9f75b",
-  "#f8f544", "#f6f321", "#f9ee16", "#fbe90f", "#fde408", "#ffdf00", "#fed800", "#fdd200",
-  "#fccc00", "#f9c500", "#f5be00", "#f0b700", "#eab000", "#e2a900", "#e1ae20", "#e1b331",
-  "#e2b940", "#e4bf4e", "#e6c55a", "#e8cb67", "#ead173", "#ecd680", "#eeda8d", "#f0df99",
+  "#a07600", "#a77b00", "#ae8000", "#b58500", "#bc8a00", "#c39000", "#ca9600", "#d19c00",
+  "#d9a300", "#e2ab00", "#ebb300", "#f5bc00", "#f8c400", "#fccc00", "#ffd400", "#ffda00",
+  "#ffe100", "#ffe800", "#ffef00", "#fff700", "#ffff00", "#f3ff00", "#e6ff00", "#edff41",
+  "#f3ff5e", "#f8ff74", "#fafe86", "#fcfe95", "#fdfda3", "#fefdaf", "#fffcba", "#fffcc4",
 ];
 
 // Each swatch: { number, kind ("gold" | "letter" | "outline" | "flag"), color,
@@ -136,7 +136,7 @@ const wiphalaSwatchNumber = (wiphalaIndex) =>
   wiphalaIndex +
   1;
 
-// Gold swatch number for a background tile at height (0 = top, light .. 1 = bottom, deep).
+// Gold swatch number for a background tile at height (0 = top, deep .. 1 = bottom, light).
 // Clean gradient: every tile in a row is the same gold.
 export function goldSwatchForHeight(height) {
   return (
@@ -234,9 +234,9 @@ export function buildMosaicGrid() {
     });
   });
 
-  // Letters: golds, light at the top to deep at the bottom.
+  // Letters: golds, deep at the top to light at the bottom.
   // Outline: every background cell touching a letter. Background: one 7x7 wiphala of identical
-  // square blocks; its yellow block uses the golds, light to deep top to bottom.
+  // square blocks; its yellow block uses the golds, deep to light top to bottom.
   const cells = new Int8Array(cellCount);
   const letterCells = [];
   const yellowBlockCells = [];
@@ -304,7 +304,7 @@ export function buildMosaicGrid() {
         GOLD_SWATCH_COUNT + 1 + DISTINCT_LETTER_COLORS.indexOf(letterColor);
     });
   } else {
-    // Clean gradient: every row of letter squares is one gold, light at the top of HAPPY to deep at
+    // Clean gradient: every row of letter squares is one gold, deep at the top of HAPPY to light at
     // the bottom of NATI! (42 rows over the golds, so a few golds cover two rows).
     const letterGoldCount = GOLD_SWATCH_COUNT - FIRST_LETTER_GOLD + 1;
     const rowOf = (cellIndex) => Math.floor(cellIndex / columnCount);

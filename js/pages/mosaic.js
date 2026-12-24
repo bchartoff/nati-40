@@ -305,7 +305,7 @@ new PanPinchTracker(mosaicFrame, {
 byId("zoomInButton").onclick = () => zoomAndRedraw(BUTTON_ZOOM_STEP);
 byId("zoomOutButton").onclick = () => zoomAndRedraw(1 / BUTTON_ZOOM_STEP);
 
-// ---------- page background: tiles of the golds, light at the top to deep at the bottom
+// ---------- page background: tiles of the golds, deep at the top to light at the bottom
 let backgroundTileSize = 22;
 let backgroundColumnCount = 0;
 let backgroundRowCount = BACKGROUND_BAND_COUNT;
